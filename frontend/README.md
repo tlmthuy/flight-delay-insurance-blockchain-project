@@ -30,6 +30,7 @@ npm run dev                          # mở http://localhost:5173
 | Lệnh | Việc làm |
 | --- | --- |
 | `npm run dev` | Chạy dev server. |
+| `npm run chain` | Chạy Anvil làm local chain (cần cài Foundry, xem bên dưới). |
 | `npm test` | Chạy unit test (quy tắc Policy V1, định dạng, điều kiện mua, smoke test giao diện). |
 | `npm run typecheck` | Kiểm tra kiểu TypeScript. |
 | `npm run build` | Typecheck và build ra `dist/`. |
@@ -47,12 +48,46 @@ npm run dev                          # mở http://localhost:5173
 
 Không đặt private key hay mnemonic vào các biến `VITE_*`: mọi biến này được đóng gói vào mã chạy trên trình duyệt.
 
-## Thiết lập ví local
+## Local chain (Anvil)
 
-1. Chạy local chain (`anvil` hoặc `npx hardhat node`) tại `127.0.0.1:8545`.
-2. Trong MetaMask, import một tài khoản thử nghiệm do local chain in ra. Chỉ dùng cho demo, không gửi tiền thật vào địa chỉ này.
-3. Mở DApp, bấm **Kết nối ví**. Nếu ví đang ở mạng khác, bấm **Chuyển sang Local EVM (31337)**. DApp sẽ đề nghị thêm mạng nếu ví chưa có.
-4. Sau khi khởi động lại local chain, MetaMask có thể báo lỗi nonce. Vào *Settings → Advanced → Clear activity tab data* cho tài khoản đó.
+DApp dùng Anvil của [Foundry](https://getfoundry.sh) làm RPC local. Anvil chỉ là node, dùng được với contract Solidity hay Vyper, nên không phụ thuộc việc nhóm chốt stack contract.
+
+**Cài trên Windows** (đã thử với Foundry v1.10.1):
+
+1. Tải `foundry_v1.10.1_win32_amd64.zip` từ [trang release](https://github.com/foundry-rs/foundry/releases/tag/v1.10.1) và đối chiếu SHA-256 với giá trị `digest` hiển thị trên GitHub:
+
+   ```powershell
+   Get-FileHash .\foundry_v1.10.1_win32_amd64.zip -Algorithm SHA256
+   ```
+
+2. Giải nén vào `%USERPROFILE%\.foundry\bin`, thêm thư mục này vào PATH của user, mở lại terminal và chạy `anvil --version`.
+
+macOS/Linux hoặc Git Bash dùng `curl -L https://foundry.paradigm.xyz | bash` rồi `foundryup`.
+
+**Chạy:**
+
+```powershell
+cd frontend
+npm run chain     # anvil tại 127.0.0.1:8545, chain ID 31337
+```
+
+Anvil in ra 10 tài khoản thử nghiệm, mỗi tài khoản 10.000 ETH giả, kèm private key. Các key này **công khai cho mọi người dùng Anvil**: chỉ dùng trên local chain, không bao giờ gửi tiền thật vào các địa chỉ này. Mỗi lần khởi động lại, chain bắt đầu lại từ block 0 và mất hết contract đã deploy.
+
+## Thiết lập MetaMask
+
+1. Cài extension MetaMask từ [metamask.io/download](https://metamask.io/download/) và tạo ví mới. Nên dùng một hồ sơ trình duyệt hoặc một ví riêng cho đồ án, không dùng ví đang chứa tài sản thật.
+2. **Thêm mạng local.** Cách nhanh: mở DApp, bấm **Kết nối ví**, rồi bấm **Chuyển sang Local EVM (31337)**. DApp sẽ đề nghị MetaMask thêm mạng. Cách thủ công: *Networks → Add a custom network* với các giá trị:
+
+   | Trường | Giá trị |
+   | --- | --- |
+   | Network name | `Local EVM` |
+   | RPC URL | `http://127.0.0.1:8545` |
+   | Chain ID | `31337` |
+   | Currency symbol | `ETH` |
+
+3. **Nhập tài khoản thử nghiệm:** *Account → Add account → Import account*, dán private key của tài khoản `(0)` mà Anvil in ra. Số dư phải hiện 10.000 ETH trên mạng Local EVM.
+4. Mở DApp, bấm **Kết nối ví**. Header phải hiện địa chỉ ví kèm `chain 31337`, và đồng hồ góc trên chuyển sang "Giờ chain … block #N".
+5. Sau khi khởi động lại Anvil, MetaMask có thể báo lỗi nonce. Vào *Settings → Advanced → Clear activity tab data*.
 
 ## Thời gian dùng để kiểm tra hạn
 
