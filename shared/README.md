@@ -2,6 +2,8 @@
 
 Dùng thư mục này cho schema và fixture đã thống nhất. Xem [phân công nhóm](../docs/team-allocation.md) để biết đầu ra của từng module. [Policy V1](../docs/insurance-policy-v1.md) là căn cứ cho điều khoản và kết quả kỳ vọng.
 
+Bản đề xuất giao nhận chi tiết (QA01, **chưa chốt**) nằm ở [integration-v1.md](integration-v1.md): luồng tích hợp, quy ước `flightId`/wei/UTC, báo giá EIP-712, hàm, event và lỗi mà DApp cần, các câu hỏi cần nhóm và giảng viên trả lời. Ví dụ dữ liệu nằm trong [examples/](examples/).
+
 | Đầu ra | Người giao | Người dùng |
 | --- | --- | --- |
 | Bộ chuyến demo, quy tắc chuẩn hóa `flightId`, ngày bay, giờ khởi hành UTC và kết quả mẫu | Nguyên chuẩn bị, Thùy và Quốc Anh xác nhận | Pipeline, contract và DApp |
