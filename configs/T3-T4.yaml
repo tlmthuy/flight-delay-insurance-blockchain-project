@@ -1,0 +1,14 @@
+scenario_id: T3-T4
+hypothesis: H3
+frozen_at: M2
+contract: ANTsFlightInsurance
+solidity_version: "0.8.28"
+evm_version: cancun
+network: hardhat-evm (chainId 31337)
+functional_cases: [T3-01, T3-02, T3-03, T3-04, T3-05, T3-06, T3-07]
+security_families: [T4-01_auth, T4-02_replay, T4-03_cutoff, T4-04_oracle, T4-05_solvency]
+policy_v1_constants:
+  payout_wei: "10000000000000000"
+  delay_threshold_minutes: 120
+  purchase_cutoff_seconds: 86400
+  quote_ttl_seconds: 900

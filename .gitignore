@@ -23,6 +23,7 @@ coverage/
 /blockchain/cache/
 /blockchain/artifacts/
 /blockchain/typechain-types/
+/blockchain/.hh_appdata/
 
 # Local data, model outputs and benchmark logs
 /risk/data/raw/
@@ -32,3 +33,4 @@ coverage/
 
 # Local exports and team planning files
 /outputs/
+/results/.mplcache/

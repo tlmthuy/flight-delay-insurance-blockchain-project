@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this software or reproducible results package, please cite it as below."
+title: "ANTs Parametric Flight Delay Insurance: Smart Contracts, Risk Pricing Pipeline, and Experimental Results"
+authors:
+  - family-names: Pham
+    given-names: Quoc Anh
+  - family-names: Truong
+    given-names: Manh Nguyen
+  - family-names: Tran
+    given-names: Le Minh Thuy
+version: "v1.0-report"
+date-released: "2026-12-10"
+repository-code: "https://github.com/tlmthuy/flight-delay-insurance-blockchain-project"
+license: MIT

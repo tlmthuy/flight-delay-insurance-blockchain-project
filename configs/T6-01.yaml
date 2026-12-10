@@ -1,0 +1,10 @@
+scenario_id: T6-01
+hypothesis: H5
+frozen_at: M2
+network: hardhat-evm (chainId 31337)
+replays_per_scenario: 2
+scenarios:
+  - { name: "On-time / below-threshold (15 min)", flight_key: "AA-0100-JFK-LAX-2026-12-20", expected_status: Closed }
+  - { name: "Exactly threshold delay (120 min)", flight_key: "DL-1580-ATL-ORD-2026-12-21", expected_status: Paid }
+  - { name: "Confirmed cancellation", flight_key: "B6-0615-BOS-MCO-2026-12-23", expected_status: Paid }
+cross_layer_checks: [flightId, buyer, premiumWei, payoutWei, status_after_settle, final_status, balance_delta]

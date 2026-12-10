@@ -1,0 +1,16 @@
+scenario_id: T2-01
+hypothesis: H2
+frozen_at: M2
+dataset:
+  name: kaggle-usdot-flight-delays-2015
+  split: temporal (Jan-Aug train, Sep validation, Oct-Dec test)
+ablations:
+  - M1_full
+  - M1_no_route
+  - M1_with_graph (train-only PageRank + weighted in/out degree)
+baseline_sensitivity:
+  method: M0_smoothed
+  alpha_values: [10, 100, 1000]
+seeds: [17, 29, 43, 71, 101]
+metrics: [brier, pr_auc, ece]
+primary_metric: brier

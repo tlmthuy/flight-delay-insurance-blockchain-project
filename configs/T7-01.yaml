@@ -1,0 +1,11 @@
+scenario_id: T7-01
+hypothesis: H1/H2
+frozen_at: M2
+dataset:
+  name: kaggle-usdot-flight-delays-2015
+  test_months: [10, 11, 12]
+pool_backtest:
+  initial_capital_eth: 5.0
+  payout_eth: 0.01
+  safety_loadings: [0.0, 0.10, 0.20, 0.30]
+  concurrent_batch_size: 200
