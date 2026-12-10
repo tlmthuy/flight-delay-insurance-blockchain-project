@@ -1,0 +1,13 @@
+\begin{table}[t]
+\caption{T6-01 end-to-end local Hardhat EVM cross-layer consistency ($n=2$ clean replays per scenario).}\label{tab:Tab_T6-01_e2e_paper}
+\centering\scriptsize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Scenario & Replays & Passed & Fields matched & Time mean (ms) & SD (ms) \\
+\midrule
+On-time / below-threshold (15 min) & 2 & 2/2 & 7/7 & 17.5 & 3.5 \\
+Exactly threshold delay (120 min) & 2 & 2/2 & 7/7 & 17.0 & 1.4 \\
+Confirmed cancellation & 2 & 2/2 & 7/7 & 16.0 & 1.4 \\
+\bottomrule
+\end{tabular}
+\end{table}

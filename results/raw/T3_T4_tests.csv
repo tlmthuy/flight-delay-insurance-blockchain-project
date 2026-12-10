@@ -1,0 +1,30 @@
+test_id,function,case,expected,observed,passed,scenario_id,family,tx_reverted,gas_used,git_commit,run_date
+T3-01a,fund,Positive ETH funding increases surplus,PoolFunded emitted; surplus +0.05 ETH,surplus delta=0.05 ETH,true,T3,functional,false,22752,ca2a92b,2026-12-10
+T3-01b,fund,Zero ETH funding reverts,Revert ZeroAmount,ZeroAmount,true,T3,functional,true,0,ca2a92b,2026-12-10
+T3-02a,buyPolicy,Valid EIP-712 quote creates Active policy,Status Active; totalReserved=0.01 ETH,"status=1, reserved=10000000000000000",true,T3,functional,false,231142,ca2a92b,2026-12-10
+T3-02b,buyPolicy,Wrong premium amount reverts,Revert WrongPremium,WrongPremium,true,T3,functional,true,0,ca2a92b,2026-12-10
+T3-03a,recordResult,Authorized oracle records final outcome,"FlightResultRecorded; kind=Arrived, delay=120","kind=1, delay=120",true,T3,functional,false,32686,ca2a92b,2026-12-10
+T3-03b,recordResult,Arrived result before departure reverts,Revert ResultTooEarly,ResultTooEarly,true,T3,functional,true,0,ca2a92b,2026-12-10
+T3-04a,settlePolicy,Settle eligible active policy to Claimable,Status Claimable; totalOwed=0.01 ETH,"status=2, owed=10000000000000000",true,T3,functional,false,60433,ca2a92b,2026-12-10
+T3-04b,settlePolicy,Second settlePolicy on settled policy reverts,Revert PolicyNotActive,PolicyNotActive,true,T3,functional,true,0,ca2a92b,2026-12-10
+T3-05a,withdrawPayout,Owner withdraws Claimable once -> Paid,Status Paid; totalOwed=0; net +0.01 ETH,"status=3, delta=0.01 ETH",true,T3,functional,false,43159,ca2a92b,2026-12-10
+T3-05b,withdrawPayout,Non-owner withdraw reverts,Revert NotPolicyOwner,NotPolicyOwner,true,T3,functional,true,0,ca2a92b,2026-12-10
+T3-06,settlePolicy,Missing outcome retains Active and full reserve,Revert NoResult; status=Active; reserve=0.01 ETH,"NoResult; status=1, reserved=10000000000000000",true,T3,functional,true,0,ca2a92b,2026-12-10
+T3-07a,setQuoteSigner,Admin updates quote signer; zero address reverts,Signer updated; zero address reverts ZeroAddress,"signer=0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65, zero=ZeroAddress",true,T3,functional,false,31367,ca2a92b,2026-12-10
+T3-07b,setPaused,Pause blocks new buyPolicy while permitting claims,Paused buy reverts ContractPaused; existing claim succeeds,"buy=ContractPaused, withdraw=3",true,T3,functional,true,0,ca2a92b,2026-12-10
+T4-01a,buyPolicy,Forged EIP-712 quote signed by attacker,Revert InvalidSignature,InvalidSignature,true,T4,T4-01_auth,true,0,ca2a92b,2026-12-10
+T4-01b,buyPolicy,Tampered premiumWei on valid quote signature,Revert InvalidSignature,InvalidSignature,true,T4,T4-01_auth,true,0,ca2a92b,2026-12-10
+T4-01c,recordResult,Unauthorized caller invokes recordResult,Revert NotOracle,NotOracle,true,T4,T4-01_auth,true,0,ca2a92b,2026-12-10
+T4-01d,withdrawSurplus,Non-admin attempts withdrawSurplus,Revert OwnableUnauthorizedAccount,OwnableUnauthorizedAccount,true,T4,T4-01_auth,true,0,ca2a92b,2026-12-10
+T4-02a,buyPolicy,Replay already-used EIP-712 quote nonce,Revert NonceUsed,NonceUsed,true,T4,T4-02_replay,true,0,ca2a92b,2026-12-10
+T4-02b,buyPolicy,Same wallet buys second policy on same flight with new nonce,Revert AlreadyInsured,AlreadyInsured,true,T4,T4-02_replay,true,0,ca2a92b,2026-12-10
+T4-02c,recordResult,Duplicate and conflicting flight outcomes rejected,Revert ResultAlreadyRecorded / ResultConflict,"dup=ResultAlreadyRecorded, conflict=ResultConflict",true,T4,T4-02_replay,true,0,ca2a92b,2026-12-10
+T4-03a,buyPolicy,Purchase boundary at deadline-1 vs exact deadline,deadline-1 succeeds; deadline reverts PurchaseClosed,"deadline-1=ok, deadline=PurchaseClosed",true,T4,T4-03_cutoff,true,0,ca2a92b,2026-12-10
+T4-03b,buyPolicy,Quote expired at exact expiresAtUtc timestamp,Revert QuoteExpired,QuoteExpired,true,T4,T4-03_cutoff,true,0,ca2a92b,2026-12-10
+T4-03c,buyPolicy,Purchase blocked after flight already finalized (early cancel),Revert FlightFinalized,FlightFinalized,true,T4,T4-03_cutoff,true,0,ca2a92b,2026-12-10
+T4-04a,setOracle,Oracle key revocation blocks subsequent outcome reports,"After setOracle(false), report reverts NotOracle",NotOracle,true,T4,T4-04_oracle,true,0,ca2a92b,2026-12-10
+T4-04b,recordResult,Edge of design: compromised oracle can lock 1 false result before revocation,1 malicious report accepted before revoke; second flight blocked after revoke,"false_reports=1, post_revoke=NotOracle",true,T4,T4-04_oracle,true,0,ca2a92b,2026-12-10
+T4-04c,settlePolicy,Single oracle outcome drives multiple policies consistently,2 policies on same flight resolve identically,"p1=2, p2=2",true,T4,T4-04_oracle,false,0,ca2a92b,2026-12-10
+T4-05a,settlePolicy,Exact delay boundary -15 / 119 -> Closed; 120 / 121 / Cancelled -> Claimable; Diverted -> Closed,All 6 outcome boundaries match Policy V1,6/6 boundaries matched,true,T4,T4-05_solvency,false,0,ca2a92b,2026-12-10
+T4-05b,buyPolicy,Low pool reserve blocks new policy purchase,Revert InsufficientReserve,InsufficientReserve,true,T4,T4-05_solvency,true,0,ca2a92b,2026-12-10
+T4-05c,withdrawPayout,Reentrancy attacker contract attempts recursive withdrawal,Inner re-entry fails; attacker receives exactly 0.01 ETH once,"attempts=1, reentrySucceeded=false, payout=0.01 ETH",true,T4,T4-05_solvency,false,0,ca2a92b,2026-12-10

@@ -1,0 +1,13 @@
+\begin{table}
+\caption{T6-01 end-to-end local EVM cross-layer consistency (n=2 clean replays per scenario)}
+\label{tab:Tab_T6-01_e2e}
+\begin{tabular}{lrrrrrr}
+\toprule
+case\_name & n\_runs & passed & fields\_matched & total\_fields & time\_ms\_mean & time\_ms\_sd \\
+\midrule
+On-time / below-threshold (15 min) & 2 & 2 & 7 & 7 & 17.5 & 3.536 \\
+Exactly threshold delay (120 min) & 2 & 2 & 7 & 7 & 17 & 1.414 \\
+Confirmed cancellation & 2 & 2 & 7 & 7 & 16 & 1.414 \\
+\bottomrule
+\end{tabular}
+\end{table}

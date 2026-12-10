@@ -1,0 +1,4 @@
+case_name,n_runs,passed,fields_matched,total_fields,time_ms_mean,time_ms_sd
+On-time / below-threshold (15 min),2,2,7.0,7,17.5,3.5355339059327378
+Exactly threshold delay (120 min),2,2,7.0,7,17.0,1.4142135623730951
+Confirmed cancellation,2,2,7.0,7,16.0,1.4142135623730951

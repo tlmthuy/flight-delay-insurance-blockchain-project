@@ -1,0 +1,20 @@
+\begin{table}
+\caption{T5-01: B1 (optimizer on, 200 runs) vs B0 (optimizer off) paired gas comparison ($n=30$/build)}
+\label{tab:Tab_T5-01_b0_vs_b1}
+\begin{tabular}{lrlrrrrrrrrrrr}
+\toprule
+function & input\_size & state & n & b0\_mean & b1\_mean & b1\_sd & delta\_b1\_minus\_b0 & delta\_pct & ci95\_low & ci95\_high & estimated\_gas & b1\_vs\_est\_pct & b1\_eth\_20gwei \\
+\midrule
+deploy & 1 & new & 30 & 3.888e+06 & 2.411e+06 & 0 & -1.477e+06 & -37.98 & -1.477e+06 & -1.477e+06 & 2100000 & 14.82 & 0.04823 \\
+fund & 1 & overwrite & 30 & 2.289e+04 & 2.275e+04 & 0 & -134 & -0.5855 & -134 & -134 & 29000 & -21.54 & 0.000455 \\
+setOracle & 1 & new & 30 & 4.914e+04 & 4.851e+04 & 0 & -636 & -1.294 & -636 & -636 & 60000 & -19.16 & 0.0009701 \\
+setOracle & 1 & overwrite & 30 & 2.723e+04 & 2.659e+04 & 0 & -636 & -2.336 & -636 & -636 & 60000 & -55.68 & 0.0005319 \\
+registerFlight & 1 & new & 30 & 5.144e+04 & 4.972e+04 & 2.191 & -1720 & -3.343 & -1720 & -1719 & 90000 & -44.76 & 0.0009944 \\
+buyPolicy & 1 & new & 30 & 2.21e+05 & 2.146e+05 & 3123 & -6418 & -2.904 & -6421 & -6416 & 190000 & 12.96 & 0.004292 \\
+recordResult & 1 & overwrite & 30 & 3.411e+04 & 3.269e+04 & 2.191 & -1421 & -4.165 & -1421 & -1420 & 100000 & -67.31 & 0.0006537 \\
+settlePolicy & 1 & overwrite & 30 & 6.647e+04 & 6.523e+04 & 0 & -1240 & -1.865 & -1240 & -1240 & 65000 & 0.3585 & 0.001305 \\
+withdrawPayout & 1 & overwrite & 30 & 4.432e+04 & 4.316e+04 & 0 & -1163 & -2.624 & -1163 & -1163 & 55000 & -21.53 & 0.0008632 \\
+settlePolicy\_closed & 1 & overwrite & 30 & 4.39e+04 & 4.266e+04 & 876.4 & -1241 & -2.827 & -1241 & -1241 & 65000 & -34.36 & 0.0008533 \\
+\bottomrule
+\end{tabular}
+\end{table}

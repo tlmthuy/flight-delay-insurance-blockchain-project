@@ -1,0 +1,31 @@
+\begin{table}[t]
+\caption{T3 functional and T4 security verification summary on Hardhat EVM ($n=29$ deterministic vectors).}\label{tab:Tab_T3_T4_summary_paper}
+\centering\scriptsize
+\begin{tabular}{@{}lllrrr@{}}
+\toprule
+Scenario & Family / Group & Function & Passed & Total & Pass (\%) \\
+\midrule
+T3 & functional & fund & 2 & 2 & 100.0\% \\
+T3 & functional & buyPolicy & 2 & 2 & 100.0\% \\
+T3 & functional & recordResult & 2 & 2 & 100.0\% \\
+T3 & functional & settlePolicy & 3 & 3 & 100.0\% \\
+T3 & functional & withdrawPayout & 2 & 2 & 100.0\% \\
+T3 & functional & setQuoteSigner & 1 & 1 & 100.0\% \\
+T3 & functional & setPaused & 1 & 1 & 100.0\% \\
+T4 & T4-01\_auth & buyPolicy & 2 & 2 & 100.0\% \\
+T4 & T4-01\_auth & recordResult & 1 & 1 & 100.0\% \\
+T4 & T4-01\_auth & withdrawSurplus & 1 & 1 & 100.0\% \\
+T4 & T4-02\_replay & buyPolicy & 2 & 2 & 100.0\% \\
+T4 & T4-02\_replay & recordResult & 1 & 1 & 100.0\% \\
+T4 & T4-03\_cutoff & buyPolicy & 3 & 3 & 100.0\% \\
+T4 & T4-04\_oracle & setOracle & 1 & 1 & 100.0\% \\
+T4 & T4-04\_oracle & recordResult & 1 & 1 & 100.0\% \\
+T4 & T4-04\_oracle & settlePolicy & 1 & 1 & 100.0\% \\
+T4 & T4-05\_solvency & settlePolicy & 1 & 1 & 100.0\% \\
+T4 & T4-05\_solvency & buyPolicy & 1 & 1 & 100.0\% \\
+T4 & T4-05\_solvency & withdrawPayout & 1 & 1 & 100.0\% \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Total (T3 + T4)}} & \textbf{29} & \textbf{29} & \textbf{100.0\%} \\
+\bottomrule
+\end{tabular}
+\end{table}

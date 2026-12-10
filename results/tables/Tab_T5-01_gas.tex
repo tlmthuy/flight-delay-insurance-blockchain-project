@@ -1,0 +1,30 @@
+\begin{table}
+\caption{T5-01: gas per call by build, function and slot state (cost at 20 gwei)}
+\label{tab:Tab_T5-01_gas}
+\begin{tabular}{lllrlrrrrrrrr}
+\toprule
+build & contract & function & input\_size & state & n & mean & sd & min & max & estimated\_gas & diff\_vs\_estimate\_pct & cost\_eth\_at\_20gwei \\
+\midrule
+B0\_opt\_off & ANTsFlightInsurance & deploy & 1 & new & 30 & 3.888e+06 & 0 & 3888147 & 3888147 & 2100000 & 85.15 & 0.07776 \\
+B0\_opt\_off & ANTsFlightInsurance & fund & 1 & overwrite & 30 & 2.289e+04 & 0 & 22886 & 22886 & 29000 & -21.08 & 0.0004577 \\
+B0\_opt\_off & ANTsFlightInsurance & setOracle & 1 & new & 30 & 4.914e+04 & 0 & 49142 & 49142 & 60000 & -18.1 & 0.0009828 \\
+B0\_opt\_off & ANTsFlightInsurance & setOracle & 1 & overwrite & 30 & 2.723e+04 & 0 & 27230 & 27230 & 60000 & -54.62 & 0.0005446 \\
+B0\_opt\_off & ANTsFlightInsurance & registerFlight & 1 & new & 30 & 5.144e+04 & 3.044 & 51427 & 51439 & 90000 & -42.85 & 0.001029 \\
+B0\_opt\_off & ANTsFlightInsurance & buyPolicy & 1 & new & 30 & 2.21e+05 & 3121 & 220448 & 237560 & 190000 & 16.34 & 0.004421 \\
+B0\_opt\_off & ANTsFlightInsurance & recordResult & 1 & overwrite & 30 & 3.411e+04 & 3.044 & 34095 & 34107 & 100000 & -65.89 & 0.0006821 \\
+B0\_opt\_off & ANTsFlightInsurance & settlePolicy & 1 & overwrite & 30 & 6.647e+04 & 0 & 66473 & 66473 & 65000 & 2.266 & 0.001329 \\
+B0\_opt\_off & ANTsFlightInsurance & withdrawPayout & 1 & overwrite & 30 & 4.432e+04 & 0 & 44322 & 44322 & 55000 & -19.41 & 0.0008864 \\
+B0\_opt\_off & ANTsFlightInsurance & settlePolicy\_closed & 1 & overwrite & 30 & 4.39e+04 & 876.4 & 39265 & 44065 & 65000 & -32.45 & 0.0008781 \\
+B1\_opt\_on & ANTsFlightInsurance & deploy & 1 & new & 30 & 2.411e+06 & 0 & 2411320 & 2411320 & 2100000 & 14.82 & 0.04823 \\
+B1\_opt\_on & ANTsFlightInsurance & fund & 1 & overwrite & 30 & 2.275e+04 & 0 & 22752 & 22752 & 29000 & -21.54 & 0.000455 \\
+B1\_opt\_on & ANTsFlightInsurance & setOracle & 1 & new & 30 & 4.851e+04 & 0 & 48506 & 48506 & 60000 & -19.16 & 0.0009701 \\
+B1\_opt\_on & ANTsFlightInsurance & setOracle & 1 & overwrite & 30 & 2.659e+04 & 0 & 26594 & 26594 & 60000 & -55.68 & 0.0005319 \\
+B1\_opt\_on & ANTsFlightInsurance & registerFlight & 1 & new & 30 & 4.972e+04 & 2.191 & 49707 & 49719 & 90000 & -44.76 & 0.0009944 \\
+B1\_opt\_on & ANTsFlightInsurance & buyPolicy & 1 & new & 30 & 2.146e+05 & 3123 & 214042 & 231154 & 190000 & 12.96 & 0.004292 \\
+B1\_opt\_on & ANTsFlightInsurance & recordResult & 1 & overwrite & 30 & 3.269e+04 & 2.191 & 32674 & 32686 & 100000 & -67.31 & 0.0006537 \\
+B1\_opt\_on & ANTsFlightInsurance & settlePolicy & 1 & overwrite & 30 & 6.523e+04 & 0 & 65233 & 65233 & 65000 & 0.3585 & 0.001305 \\
+B1\_opt\_on & ANTsFlightInsurance & withdrawPayout & 1 & overwrite & 30 & 4.316e+04 & 0 & 43159 & 43159 & 55000 & -21.53 & 0.0008632 \\
+B1\_opt\_on & ANTsFlightInsurance & settlePolicy\_closed & 1 & overwrite & 30 & 4.266e+04 & 876.4 & 38024 & 42824 & 65000 & -34.36 & 0.0008533 \\
+\bottomrule
+\end{tabular}
+\end{table}
