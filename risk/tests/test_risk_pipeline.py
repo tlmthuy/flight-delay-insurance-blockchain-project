@@ -84,10 +84,12 @@ def test_eip712_quote_roundtrip_signature():
         flight_key="AA-0100-JFK-LAX-2026-12-20",
         scheduled_departure_utc=1797771600,
         probability="0.05",
+        safety_loading="0.2",
         chain_id=31337,
         verifying_contract=contract,
         issued_at_utc=1796094000,
     )
+    assert quote["message"]["premiumWei"] == "600000000000000"
     msg = dict(quote["message"])
     msg["flightId"] = bytes.fromhex(msg["flightId"][2:])
     msg["nonce"] = bytes.fromhex(msg["nonce"][2:])

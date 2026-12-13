@@ -36,7 +36,7 @@ export function parseSignedQuote(json: string): SignedQuote {
   const { name, version, chainId, verifyingContract } = record(domain);
   const { buyer, flightId, scheduledDepartureUtc, premiumWei, payoutWei, delayThresholdMinutes, purchaseDeadlineUtc,
     issuedAtUtc, expiresAtUtc, nonce, policyVersion, modelVersion } = record(message);
-  const { flightKey, probability } = record(display);
+  const { flightKey, probability, safetyLoading = "0" } = record(display);
 
   if (name !== QUOTE_DOMAIN_NAME || version !== QUOTE_DOMAIN_VERSION || !unsignedInteger(chainId) || chainId === 0
     || typeof verifyingContract !== "string" || !isAddress(verifyingContract)) {
@@ -54,6 +54,9 @@ export function parseSignedQuote(json: string): SignedQuote {
     || expiresAtUtc !== quoteExpiry(issuedAtUtc, scheduledDepartureUtc) || expiresAtUtc <= issuedAtUtc) {
     throw new Error("Điều khoản hoặc thời hạn báo giá không khớp Policy V1.");
   }
+  if (typeof safetyLoading !== "string" || !/^0(?:\.\d+)?$/.test(safetyLoading)) {
+    throw new Error("Phụ phí không hợp lệ.");
+  }
   if (typeof flightKey !== "string" || typeof probability !== "string" || !/^(?:0(?:\.\d+)?|1(?:\.0+)?)$/.test(probability)) {
     throw new Error("Thông tin hiển thị của báo giá không hợp lệ.");
   }
@@ -62,7 +65,7 @@ export function parseSignedQuote(json: string): SignedQuote {
     domain: { name, version, chainId, verifyingContract },
     message: { buyer, flightId, scheduledDepartureUtc, premiumWei, payoutWei, delayThresholdMinutes, purchaseDeadlineUtc,
       issuedAtUtc, expiresAtUtc, nonce, policyVersion, modelVersion },
-    display: { flightKey, probability },
+    display: { flightKey, probability, safetyLoading },
     signature,
   };
 }

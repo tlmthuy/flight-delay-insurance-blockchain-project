@@ -1,4 +1,4 @@
-"""Sign a sample Policy V1 quote for the active local ANTs deployment."""
+"""Sign a sample or fitted M1 Policy V1 quote for the active local ANTs deployment."""
 from __future__ import annotations
 
 import argparse
@@ -35,11 +35,35 @@ def read_contract(address: str, function: str, output: list[str], argument: str 
     return decode(output, bytes.fromhex(result[2:]))
 
 
+def predict_m1(flight):
+    """Use scheduled local time and the route distance seen in the training set."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    import joblib
+    import pandas as pd
+
+    processed = ROOT / "risk/data/processed"
+    distances = pd.read_csv(processed / "route_distances.csv", index_col=[0, 1])
+    route = (flight["origin"], flight["destination"])
+    if route not in distances.index:
+        raise ValueError("Route absent from training data")
+    departure = datetime.fromtimestamp(flight["scheduledDepartureUtc"], ZoneInfo(flight["originTimeZone"]))
+    row = dict(MONTH=departure.month, DAY=departure.day, DAY_OF_WEEK=departure.isoweekday(),
+               AIRLINE=flight["carrier"], ORIGIN_AIRPORT=route[0], DESTINATION_AIRPORT=route[1],
+               SCHED_DEP_HOUR=departure.hour, DISTANCE=distances.loc[route, "DISTANCE"],
+               SCHEDULED_TIME=(flight["scheduledArrivalUtc"] - flight["scheduledDepartureUtc"]) / 60)
+    model = joblib.load(processed / "m1.joblib")
+    return format(model.predict_proba(pd.DataFrame([row]))[0, 1], ".16f")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--buyer", required=True)
     parser.add_argument("--flight-key", required=True)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--m1", action="store_true", help="Use the locally trained M1 instead of sample data")
+    parser.add_argument("--loading", default="0", choices=["0", "0.1", "0.2", "0.3", "0.5"])
     args = parser.parse_args()
 
     try:
@@ -71,8 +95,10 @@ def main() -> None:
         (configured_signer,) = read_contract(address, "quoteSigner()", ["address"])
         if supplied_signer.lower() != configured_signer.lower() or configured_signer.lower() != meta["quoteSigner"].lower():
             raise ValueError("The key does not belong to the configured local quote signer.")
+        probability = predict_m1(flight) if args.m1 else flight["probability"]
+        version = "m1-logreg-2015" if args.m1 else "sample-fixture"
         quote = build_signed_quote(key, to_checksum_address(args.buyer), args.flight_key, departure,
-                                   flight["probability"], 31337, address, now, "sample-fixture")
+                                   probability, 31337, address, now, version, safety_loading=args.loading)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(quote, indent=2) + "\n", encoding="utf-8")
         print(f"Signed sample quote for {args.flight_key}: {args.output}")

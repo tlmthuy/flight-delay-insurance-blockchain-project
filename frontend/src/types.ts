@@ -61,7 +61,7 @@ export interface Quote {
   domain: QuoteDomain;
   message: QuoteMessage;
   /** Unsigned, display-only fields. */
-  display: { flightKey: string; probability: string };
+  display: { flightKey: string; probability: string; safetyLoading?: string };
   /** Null for sample quotes that no signer has signed yet. */
   signature: string | null;
 }

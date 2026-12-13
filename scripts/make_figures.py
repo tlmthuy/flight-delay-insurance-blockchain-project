@@ -192,7 +192,7 @@ def fig_runs(a) -> None:
     if a.baseline in methods:
         methods.remove(a.baseline)
         methods.insert(0, a.baseline)
-    fig, ax = setup("lncs", height_ratio=0.60)
+    fig, ax = setup("double" if len(methods) > 3 else "lncs", height_ratio=0.55)
     rng = np.random.default_rng(0)
     for i, m in enumerate(methods):
         v = df.loc[df["method"] == m, "value"].to_numpy(dtype=float)
@@ -210,7 +210,8 @@ def fig_calibration(a) -> None:
     """Plot calibration reliability curve (M0 vs M1 vs diagonal)."""
     df = pd.read_csv(a.file)
     fig, ax = setup("lncs", height_ratio=0.65)
-    ax.plot([0, 1], [0, 1], color=GREY, linestyle=":", linewidth=1.0, label="Perfect calibration")
+    limit = 1.1 * df[["mean_predicted_prob", "empirical_event_rate"]].max().max()
+    ax.plot([0, limit], [0, limit], color=GREY, linestyle=":", linewidth=1.0, label="Perfect calibration")
     for i, (m, g) in enumerate(df.groupby("method", sort=False)):
         g_valid = g.dropna(subset=["mean_predicted_prob", "empirical_event_rate"])
         ax.plot(
