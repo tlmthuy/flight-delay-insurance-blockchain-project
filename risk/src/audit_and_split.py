@@ -46,12 +46,16 @@ def sha256_file(path: Path, chunk_bytes: int = 8 * 1024 * 1024) -> str:
 
 
 def load_crosswalk(crosswalk_path: Optional[Path]) -> Dict[str, str]:
-    if not crosswalk_path or not crosswalk_path.exists():
+    if not crosswalk_path:
         return {}
     cw = pd.read_csv(crosswalk_path, dtype=str)
     cols = {c.lower(): c for c in cw.columns}
     src_col = cols.get("numeric_id") or cols.get("code") or cw.columns[0]
     dst_col = cols.get("iata") or cols.get("iata_code") or cw.columns[1]
+    if not (cw[src_col].str.fullmatch(r"[0-9]{5}", na=False).all()
+            and cw[dst_col].str.fullmatch("[A-Z]{3}", na=False).all()
+            and cw[src_col].is_unique):
+        raise ValueError("Expected unique numeric_id and three-letter IATA, not BTS descriptions")
     return {str(k).strip(): str(v).strip().upper() for k, v in zip(cw[src_col], cw[dst_col]) if pd.notna(k) and pd.notna(v)}
 
 
@@ -85,6 +89,9 @@ def audit_and_partition(
         "source_file": str(flights_csv.name),
         "source_bytes": int(flights_csv.stat().st_size),
         "source_sha256": sha256_file(flights_csv) if compute_hash else "skipped",
+        "october_rows": 0,
+        "october_resolved_rows": 0,
+        "crosswalk_sha256": sha256_file(crosswalk_csv) if crosswalk_csv else None,
         "crosswalk_entries": len(crosswalk),
         "total_rows": 0,
         "numeric_origin_rows": 0,
@@ -120,18 +127,15 @@ def audit_and_partition(
         audit["numeric_any_rows"] += int(any_num.sum())
 
         chunk["HAS_NUMERIC_AIRPORT_ID"] = any_num.astype(int)
-        if crosswalk:
-            before_unmatched = chunk["ORIGIN_AIRPORT"].map(is_numeric_airport_id) | chunk["DESTINATION_AIRPORT"].map(
-                is_numeric_airport_id
-            )
-            chunk["ORIGIN_AIRPORT"] = chunk["ORIGIN_AIRPORT"].map(lambda x: crosswalk.get(str(x).strip(), str(x).strip()))
-            chunk["DESTINATION_AIRPORT"] = chunk["DESTINATION_AIRPORT"].map(
-                lambda x: crosswalk.get(str(x).strip(), str(x).strip())
-            )
-            after_unmatched = chunk["ORIGIN_AIRPORT"].map(is_numeric_airport_id) | chunk["DESTINATION_AIRPORT"].map(
-                is_numeric_airport_id
-            )
-            audit["crosswalk_resolved_rows"] += int((before_unmatched & ~after_unmatched).sum())
+        october = chunk["MONTH"].eq(10)
+        audit["october_rows"] += int(october.sum())
+        for column, mask in (("ORIGIN_AIRPORT", orig_num), ("DESTINATION_AIRPORT", dest_num)):
+            if mask.any():
+                chunk.loc[mask, column] = chunk.loc[mask, column].map(crosswalk)
+            if not chunk[column].str.fullmatch("[A-Z]{3}", na=False).all():
+                raise ValueError(f"Unresolved airport in {column}. Check the BTS October crosswalk.")
+        audit["crosswalk_resolved_rows"] += int(any_num.sum())
+        audit["october_resolved_rows"] += int((any_num & october).sum())
 
         c = pd.to_numeric(chunk["CANCELLED"], errors="coerce")
         d = pd.to_numeric(chunk["DIVERTED"], errors="coerce")
@@ -174,7 +178,7 @@ def audit_and_partition(
         out_csv = out_dir / f"{split_name}.csv"
         part_df.to_csv(out_csv, index=False)
         manifest["splits"][split_name] = {
-            "file": str(out_csv),
+            "file": out_csv.name,
             "rows": int(len(part_df)),
             "positives": int(part_df["y"].sum()) if len(part_df) else 0,
             "prevalence": float(part_df["y"].mean()) if len(part_df) else 0.0,

@@ -4,7 +4,7 @@
 **Course:** IS355 – Blockchain Technology (Faculty of Information Systems, UIT – VNU-HCM)  
 **Members:** Phạm Quốc Anh (20521077, Leader), Trương Mạnh Nguyên (23521065), Trần Lê Minh Thùy (23521560)  
 **Repository:** https://github.com/AdeptCodee/LAB5-BlockChain  
-**Release Tag:** `v1.0-report`
+**Archived Week 5 tag:** `v1.0-report`
 
 ---
 
@@ -22,7 +22,7 @@
 │   ├── tables/                 # Generated CSV + booktabs LaTeX (.tex) tables
 │   ├── figures/                # Generated vector PDF + 300 dpi PNG figures
 │   ├── logs/                   # Hardware/software environment metadata
-│   ├── RESULTS_MANIFEST.csv    # Traceability map R1..R9 -> raw CSV -> command -> report/slide
+│   ├── RESULTS_MANIFEST.csv    # Traceability map R1 onwards -> raw CSV -> command -> report/slide
 │   └── DEVIATIONS.md           # Recorded deviations from the Week 4 registered test plan
 ├── scripts/                    # Paper-ready table/figure generators (aggregate.py, make_figures.py, make_all_results.py)
 ├── docs/                       # Policy V1, architecture, decision log, lecturer feedback
@@ -94,10 +94,18 @@ Run unit tests (Policy V1 boundary labels, leakage guard, Decimal wei rounding, 
 Full historical evaluation on the registered **Kaggle / US DOT BTS 2015 Flight Delays and Cancellations** dataset (`flights.csv` is ~592 MB and excluded from Git per data size/terms):
 - **Dataset URL:** https://www.kaggle.com/datasets/usdot/flight-delays (derived from U.S. DOT BTS Airline On-Time Statistics)
 - **Expected local placement:** `risk/data/raw/flights.csv` (`5,819,079 rows`, `592,406,591 bytes`; SHA-256 recorded at runtime into `risk/data/processed/AuditReport.json`)
-- **Run full T1-01 / T2-01 / T7-01 & pool solvency backtest:**
+- Download the [BTS October 2015 reporting carrier ZIP](https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2015_10.zip) as `risk/data/raw/bts_oct.zip`. The script reads airport ID and IATA pairs directly from this month. A Code/Description lookup is insufficient.
+- Run from the repository root after installing Python dependencies.
+
 ```powershell
-.\.venv\Scripts\python.exe -m risk.src.run_ml_experiments --flights-csv risk/data/raw/flights.csv
+$py = ".\.venv\Scripts\python.exe"
+& $py scripts/october_crosswalk.py risk/data/raw/bts_oct.zip risk/data/raw/L_AIRPORT_ID.csv
+& $py -m risk.src.run_ml_experiments --flights-csv risk/data/raw/flights.csv --crosswalk-csv risk/data/raw/L_AIRPORT_ID.csv
+& $py -m scripts.q4_sensitivity
+& $py scripts/make_all_results.py --risk-only
 ```
+
+See the [data audit](risk/data/audit.md) and [Final results and demo handoff](docs/final-risk.md). The main comparison uses five paired training subsamples. The calibration curve, quote and reserve replay use M1 fitted on all January–August rows. The supplementary Platt and daily stress analyses are exploratory. Positive ΔBrier means a lower model Brier score than the reference.
 
 ---
 
@@ -116,5 +124,5 @@ make results
 ## 6. Report & Reproducibility
 
 - **Report format:** Springer LNCS (`main.tex` + `references.bib`, compiled on Overleaf with `pdfLaTeX`, max 15 pages including references).
-- **Traceability:** Every table, figure, and headline number in the paper and presentation slides maps to an entry `R1..R9` in [`results/RESULTS_MANIFEST.csv`](results/RESULTS_MANIFEST.csv), a raw file in `results/raw/`, and a documented deviation (if any) in [`results/DEVIATIONS.md`](results/DEVIATIONS.md).
+- **Traceability:** Every table, figure, and headline number in the paper and presentation slides maps to an entry `R1 onwards` in [`results/RESULTS_MANIFEST.csv`](results/RESULTS_MANIFEST.csv), a raw file in `results/raw/`, and a documented deviation (if any) in [`results/DEVIATIONS.md`](results/DEVIATIONS.md).
 - **Attribution:** Smart contract design follows our Policy V1 specification ([`docs/insurance-policy-v1.md`](docs/insurance-policy-v1.md)) and shared DApp interface ([`shared/integration-v1.md`](shared/integration-v1.md)), with architectural inspiration from `y4hyya/FlySure` (MIT) and OpenZeppelin Contracts v5.

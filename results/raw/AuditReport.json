@@ -1,0 +1,20 @@
+{
+  "source_file": "flights.csv",
+  "source_bytes": 592406591,
+  "source_sha256": "afa4e42188b113dd69427a3fbd00a4b6979c6235c866f963c2899d18a3403a83",
+  "october_rows": 486165,
+  "october_resolved_rows": 486165,
+  "crosswalk_sha256": "d9ea0fa6ee17bf0f9acbb697e664e4d78a9933c0c9876f837b407f30bd6c47ea",
+  "crosswalk_entries": 307,
+  "total_rows": 5819079,
+  "numeric_origin_rows": 486165,
+  "numeric_dest_rows": 486165,
+  "numeric_any_rows": 486165,
+  "crosswalk_resolved_rows": 486165,
+  "cancelled_rows": 89884,
+  "diverted_non_cancelled_rows": 15187,
+  "missing_arrival_delay_non_cd_rows": 0,
+  "labeled_rows": 5819079,
+  "positive_rows": 206140,
+  "excluded_unlabeled_rows": 0
+}

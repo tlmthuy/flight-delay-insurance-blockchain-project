@@ -1,0 +1,29 @@
+\begin{table}
+\caption{T2-01: paired difference vs M1_full (95\% CI, Holm-adjusted p)}
+\label{tab:Tab_T2-01_paired_vs_M1_full}
+\begin{tabular}{lllrrrrrrrrrrr}
+\toprule
+method & baseline & metric & n\_pairs & mean\_diff & sd\_diff & ci95\_low & ci95\_high & p\_ttest & p\_wilcoxon & wins & losses & p\_holm & ci\_excludes\_0 \\
+\midrule
+M1\_no\_route & M1\_full & brier & 5 & 0.000141 & 1.714e-05 & 0.0001197 & 0.0001623 & 5.135e-05 & 0.0625 & 5 & 0 & 0.0003595 & True \\
+M1\_no\_route & M1\_full & pr\_auc & 5 & -0.00331 & 4.209e-05 & -0.003362 & -0.003258 & 6.273e-09 & 0.0625 & 0 & 5 & 8.782e-08 & True \\
+M1\_no\_route & M1\_full & ece & 5 & -0.0005432 & 0.000137 & -0.0007133 & -0.000373 & 0.000895 & 0.0625 & 0 & 5 & 0.00358 & True \\
+M1\_no\_route & M1\_full & f1 & 5 & 4.964e-05 & 7.576e-21 & 4.964e-05 & 4.964e-05 & 1.302e-64 & 0.0625 & 5 & 0 & 2.344e-63 & True \\
+M1\_no\_route & M1\_full & recall & 5 & 2.482e-05 & 0 & 2.482e-05 & 2.482e-05 & 0 & 0.0625 & 5 & 0 & 0 & True \\
+M1\_with\_graph & M1\_full & brier & 5 & 6.534e-05 & 1.54e-05 & 4.623e-05 & 8.446e-05 & 0.0006878 & 0.0625 & 5 & 0 & 0.003439 & True \\
+M1\_with\_graph & M1\_full & pr\_auc & 5 & 4.302e-05 & 4.872e-05 & -1.747e-05 & 0.0001035 & 0.1196 & 0.125 & 4 & 1 & 0.3587 & False \\
+M1\_with\_graph & M1\_full & ece & 5 & 0.000715 & 0.0001541 & 0.0005236 & 0.0009063 & 0.0004875 & 0.0625 & 5 & 0 & 0.002925 & True \\
+M1\_with\_graph & M1\_full & f1 & 5 & 0 & 0 & 0 & 0 & 1 & 1 & 0 & 0 & 1 & False \\
+M1\_with\_graph & M1\_full & recall & 5 & 0 & 0 & 0 & 0 & 1 & 1 & 0 & 0 & 1 & False \\
+M0\_alpha\_10 & M1\_full & brier & 5 & 0.0009056 & 1.175e-05 & 0.000891 & 0.0009202 & 6.805e-09 & 0.0625 & 5 & 0 & 8.782e-08 & True \\
+M0\_alpha\_10 & M1\_full & pr\_auc & 5 & -0.004218 & 9.806e-05 & -0.00434 & -0.004097 & 7.003e-08 & 0.0625 & 0 & 5 & 7.003e-07 & True \\
+M0\_alpha\_10 & M1\_full & ece & 5 & 0.01168 & 5.512e-05 & 0.01161 & 0.01175 & 1.191e-10 & 0.0625 & 5 & 0 & 2.005e-09 & True \\
+M0\_alpha\_100 & M1\_full & brier & 5 & 0.0009057 & 1.175e-05 & 0.0008912 & 0.0009203 & 6.798e-09 & 0.0625 & 5 & 0 & 8.782e-08 & True \\
+M0\_alpha\_100 & M1\_full & pr\_auc & 5 & -0.004218 & 9.806e-05 & -0.00434 & -0.004097 & 7.003e-08 & 0.0625 & 0 & 5 & 7.003e-07 & True \\
+M0\_alpha\_100 & M1\_full & ece & 5 & 0.01168 & 5.511e-05 & 0.01161 & 0.01175 & 1.19e-10 & 0.0625 & 5 & 0 & 2.005e-09 & True \\
+M0\_alpha\_1000 & M1\_full & brier & 5 & 0.0009073 & 1.174e-05 & 0.0008927 & 0.0009219 & 6.729e-09 & 0.0625 & 5 & 0 & 8.782e-08 & True \\
+M0\_alpha\_1000 & M1\_full & pr\_auc & 5 & -0.004218 & 9.806e-05 & -0.00434 & -0.004097 & 7.003e-08 & 0.0625 & 0 & 5 & 7.003e-07 & True \\
+M0\_alpha\_1000 & M1\_full & ece & 5 & 0.01168 & 5.499e-05 & 0.01161 & 0.01175 & 1.179e-10 & 0.0625 & 5 & 0 & 2.005e-09 & True \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -111,14 +111,14 @@ Ví dụ đầy đủ: [quote.example.json](examples/quote.example.json). Đây 
 
 | Quy tắc | Bên áp dụng |
 | --- | --- |
-| `premiumWei = max(1, ceil(p × payoutWei))`, dùng phép tính số nguyên hoặc thập phân, không dùng float. | Dịch vụ báo giá. DApp có hàm tương tự để kiểm tra fixture. |
+| `premiumWei = max(1, ceil((1 + λ) × p × payoutWei))`, dùng phép tính số nguyên hoặc thập phân, không dùng float. | Dịch vụ báo giá. DApp có hàm tương tự để kiểm tra fixture. |
 | `payoutWei = 10^16`, `delayThresholdMinutes = 120`, `policyVersion = "V1"`. | Contract kiểm tra đúng các hằng số V1. |
 | `purchaseDeadlineUtc = scheduledDepartureUtc − 86400`; `expiresAtUtc = min(issuedAtUtc + 900, purchaseDeadlineUtc)`. | Dịch vụ báo giá tính; contract kiểm tra lại. |
 | Giao dịch hợp lệ khi `block.timestamp < expiresAtUtc` và `block.timestamp < purchaseDeadlineUtc` (đúng mốc là bị từ chối). | Contract. |
 | `nonce` là 32 byte ngẫu nhiên. Contract đánh dấu nonce đã dùng, nên dịch vụ báo giá không cần lưu trạng thái. | Dịch vụ báo giá tạo; contract chống dùng lại. |
 | `msg.sender == buyer` và `msg.value == premiumWei`. | Contract. |
 
-Dịch vụ trả cho DApp một JSON gồm `domain`, `message`, `signature` và khối `display` (`flightKey`, `probability`). Khối `display` không được ký, chỉ để hiển thị. DApp gửi `message` và `signature` vào `buyPolicy`. Cách DApp gọi dịch vụ (HTTP endpoint hay file đã sinh sẵn) quyết định ở D4.
+Dịch vụ trả cho DApp một JSON gồm `domain`, `message`, `signature` và khối `display` (`flightKey`, `probability`, `safetyLoading` dạng chuỗi thập phân, mặc định `"0"` cho fixture cũ). Khối `display` không được ký, chỉ để hiển thị. DApp gửi `message` và `signature` vào `buyPolicy`. Cách DApp gọi dịch vụ (HTTP endpoint hay file đã sinh sẵn) quyết định ở D4.
 
 ## 4. Interface contract mà DApp cần
 

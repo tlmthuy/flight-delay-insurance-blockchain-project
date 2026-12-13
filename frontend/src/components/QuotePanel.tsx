@@ -112,8 +112,8 @@ export function QuotePanel({ flight, quote, quoteError, now, wallet, contractAdd
                 </div>
               </div>
               <p className="muted small quote-meta">
-                <strong>Xác suất minh họa</strong> {(Number(quote.display.probability) * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%
-                {quote.signature && " · Không nằm trong chữ ký báo giá"}
+                <strong>{quote.message.modelVersion === "m1-logreg-2015" ? "Xác suất M1 (2015)" : "Xác suất minh họa"}</strong> {(Number(quote.display.probability) * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%
+                {quote.signature && <> · λ = {Number(quote.display.safetyLoading ?? 0) * 100}% · p và λ chỉ để hiển thị, phí wei đã ký</>}
                 {quote.message.buyer && <> · Ví <code>{shortAddress(quote.message.buyer)}</code></>}
               </p>
             </>

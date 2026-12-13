@@ -69,3 +69,16 @@ npx.cmd hardhat run scripts/demo_policy.js --network localhost
 Script `record` tua block tới giờ khởi hành khi cần rồi dùng oracle được cấp quyền. Script `withdraw` tìm đúng buyer trong các tài khoản local và kiểm tra `PayoutWithdrawn` là `10^16` wei. Với ca 119 phút, dùng chuyến và policy khác, chạy `record` với `119`, rồi `settle` và kiểm tra `Closed`.
 
 Kiểm tra `PurchaseClosed` và `NotOracle` bằng `npm.cmd --prefix blockchain test` từ gốc repo. Suite chạy trên chain Hardhat in-process, không thay trạng thái lượt quay. Khi reset node, deploy lại, cập nhật địa chỉ DApp nếu cần và ký lại quote trước khi mua.
+
+
+## Báo giá M1 sau khi huấn luyện
+
+Sau bước deploy ở trên, dùng PowerShell từ gốc dự án. Chỉ dùng model do chính nhóm tạo tại `risk/data/processed/m1.joblib`. Tham số λ = 20% dưới đây dùng để kiểm tra đường truyền phí.
+
+```powershell
+$deployment = Get-Content shared/deployments/local.json -Raw | ConvertFrom-Json
+$catalog = Get-Content frontend/public/demo-flights.json -Raw | ConvertFrom-Json
+.\.venv\Scripts\python.exe -m scripts.sign_demo_quote --buyer $deployment.buyer --flight-key $catalog.flights[0].flightKey --m1 --loading 0.2 --output outputs/demo/quote_sample_signed.json
+```
+
+Dùng tài khoản thử Hardhat #1 để ký và ví #3 để mua. Lịch bay là dữ liệu demo. Xác suất do M1 2015 suy ra từ lịch, giờ địa phương và trung vị khoảng cách tuyến trong tập train. DApp hiển thị p và λ ngoài chữ ký. Chữ ký bảo vệ phí wei và modelVersion. Quote có hạn tối đa 900 giây theo giờ chain. Ký lại trước khi quay video, sau khi reset hoặc khi đổi ví. Không đưa khóa hay file quote vào Git.

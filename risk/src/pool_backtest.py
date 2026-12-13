@@ -13,7 +13,7 @@ def simulate_pool_solvency(
     outcomes: np.ndarray,
     initial_capital_eth: float = 5.0,
     payout_eth: float = 0.01,
-    safety_loadings: Iterable[float] = (0.0, 0.10, 0.20, 0.30),
+    safety_loadings: Iterable[float] = (0.0, 0.10, 0.20, 0.30, 0.50),
     max_policies: int | None = None,
     batch_size: int = 200,
 ) -> pd.DataFrame:

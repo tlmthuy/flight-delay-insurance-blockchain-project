@@ -84,10 +84,12 @@ def test_eip712_quote_roundtrip_signature():
         flight_key="AA-0100-JFK-LAX-2026-12-20",
         scheduled_departure_utc=1797771600,
         probability="0.05",
+        safety_loading="0.2",
         chain_id=31337,
         verifying_contract=contract,
         issued_at_utc=1796094000,
     )
+    assert quote["message"]["premiumWei"] == "600000000000000"
     msg = dict(quote["message"])
     msg["flightId"] = bytes.fromhex(msg["flightId"][2:])
     msg["nonce"] = bytes.fromhex(msg["nonce"][2:])
@@ -135,3 +137,25 @@ def test_models_graph_and_solvency_smoke_in_memory():
     pool_res = simulate_pool_solvency(p1, te_g["y"].to_numpy(), initial_capital_eth=1.0, safety_loadings=(0.0, 0.2))
     assert len(pool_res) == 2
     assert (pool_res["n_accepted"] + pool_res["n_rejected_low_reserve"] == len(te_g)).all()
+
+
+def test_october_map_rejects_descriptions_and_ambiguous_ids(tmp_path):
+    from src.audit_and_split import load_crosswalk
+
+    csv = tmp_path / "map.csv"
+    csv.write_text("numeric_id,iata\n10397,ATL\n")
+    assert load_crosswalk(csv) == {"10397": "ATL"}
+    for bad in ("10397,Atlanta", "10397,ATL\n10397,JFK"):
+        csv.write_text("numeric_id,iata\n" + bad)
+        with pytest.raises(ValueError):
+            load_crosswalk(csv)
+
+
+def test_loaded_premium_rounding_and_backtest():
+    assert premium_from_probability("0.05", safety_loading="0.20") == 600000000000000
+    assert premium_from_probability("0.01", 101, "0.5") == 2
+    with pytest.raises(ValueError):
+        premium_from_probability("0.2", safety_loading="-0.1")
+    table = simulate_pool_solvency(np.array([0.05]), np.array([1]))
+    assert table.safety_loading.tolist() == [0, 0.1, 0.2, 0.3, 0.5]
+    assert table.total_premiums_eth.iloc[-1] == pytest.approx(0.00075)

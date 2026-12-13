@@ -9,6 +9,7 @@ import platform
 import subprocess
 from typing import Dict, List
 
+import joblib
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import StratifiedShuffleSplit
@@ -39,26 +40,34 @@ def _git_commit(repo_root: Path) -> str:
         return "uncommitted"
 
 
-def _select_best_c(
+def _select_model(
     train_df: pd.DataFrame,
     val_df: pd.DataFrame,
     cat_cols: List[str],
     num_cols: List[str],
     seed: int,
-) -> float:
+):
     best_c = C_GRID[0]
     best_brier = float("inf")
     y_tr = train_df["y"].to_numpy(dtype=int)
     y_val = val_df["y"].to_numpy(dtype=int)
-    for c_val in sorted(C_GRID):  # lower C wins ties naturally
+    # Fit the train-only transform once. Reuse the selected fitted model.
+    cols = cat_cols + num_cols
+    prep = make_logistic_pipeline(cat_cols, num_cols, C_GRID[0], seed).named_steps["prep"]
+    x_tr = prep.fit_transform(train_df[cols])
+    x_val = prep.transform(val_df[cols])
+    for c_val in sorted(C_GRID):
         pipe = make_logistic_pipeline(cat_cols, num_cols, c_value=c_val, seed=seed)
-        pipe.fit(train_df[cat_cols + num_cols], y_tr)
-        p_val = pipe.predict_proba(val_df[cat_cols + num_cols])[:, 1]
+        pipe.steps[0] = ("prep", prep)
+        clf = pipe.named_steps["clf"].fit(x_tr, y_tr)
+        p_val = clf.predict_proba(x_val)[:, 1]
+        print(seed, len(y_tr), len(cols), c_val, clf.n_iter_, flush=True)
         brier = float(np.mean((p_val - y_val) ** 2))
         if brier < best_brier - 1e-12:
             best_brier = brier
             best_c = c_val
-    return best_c
+            best_pipe = pipe
+    return best_c, best_pipe
 
 
 def run_all_ml_experiments(
@@ -85,16 +94,19 @@ def run_all_ml_experiments(
     t2_rows: List[Dict] = []
     t7_rows: List[Dict] = []
 
-    y_val = val_df["y"].to_numpy(dtype=int)
     y_test = test_df["y"].to_numpy(dtype=int)
 
     # Hold one full-data calibration / pool backtest prediction vector from M1_full
-    full_c = _select_best_c(train_full, val_df, FULL_CAT, BASE_NUM, seed=SEEDS[0])
+    full_c, m1_full_pipe = _select_model(train_full, val_df, FULL_CAT, BASE_NUM, seed=SEEDS[0])
     m0_full = SmoothedCarrierBaseline(alpha=100.0).fit(train_full, train_full["y"].to_numpy(dtype=int))
     p_m0_full_test = m0_full.predict_proba(test_df)
 
-    m1_full_pipe = make_logistic_pipeline(FULL_CAT, BASE_NUM, c_value=full_c, seed=SEEDS[0])
-    m1_full_pipe.fit(train_full[FULL_CAT + BASE_NUM], train_full["y"].to_numpy(dtype=int))
+    train_full.groupby(["ORIGIN_AIRPORT", "DESTINATION_AIRPORT"])["DISTANCE"].median().to_csv(
+        processed_dir / "route_distances.csv"
+    )
+    joblib.dump(m1_full_pipe, processed_dir / "m1.joblib")
+    for name in ("AuditReport.json", "split_manifest.json"):
+        (raw_results_dir / name).write_bytes((processed_dir / name).read_bytes())
     p_m1_full_test = m1_full_pipe.predict_proba(test_df[FULL_CAT + BASE_NUM])[:, 1]
 
     # Calibration curves (M0 vs M1)
@@ -113,6 +125,7 @@ def run_all_ml_experiments(
 
     # T1-01 & T2-01 paired 5-seed evaluation (stratified 80% Jan-Aug train subsample per seed, identical Sep val & Oct-Dec test)
     for seed in SEEDS:
+        print("Training seed", seed, flush=True)
         sss = StratifiedShuffleSplit(n_splits=1, train_size=train_subsample_frac, random_state=seed)
         tr_idx, _ = next(sss.split(train_full, train_full["y"]))
         tr_sub = train_full.iloc[tr_idx].reset_index(drop=True)
@@ -143,10 +156,7 @@ def run_all_ml_experiments(
                 )
 
         # M1 Logistic Regression (full schedule + route)
-        best_c_full = _select_best_c(tr_sub, val_df, FULL_CAT, BASE_NUM, seed=seed)
-        m1 = make_logistic_pipeline(FULL_CAT, BASE_NUM, c_value=best_c_full, seed=seed).fit(
-            tr_sub[FULL_CAT + BASE_NUM], y_tr
-        )
+        best_c_full, m1 = _select_model(tr_sub, val_df, FULL_CAT, BASE_NUM, seed=seed)
         p_m1 = m1.predict_proba(test_df[FULL_CAT + BASE_NUM])[:, 1]
         met_m1 = evaluate_probability_predictions(y_test, p_m1)
         for k, v in met_m1.items():
@@ -187,10 +197,7 @@ def run_all_ml_experiments(
                 )
 
         # M1 without route features (T2-01 ablation)
-        best_c_nr = _select_best_c(tr_sub, val_df, NO_ROUTE_CAT, BASE_NUM, seed=seed)
-        m1_nr = make_logistic_pipeline(NO_ROUTE_CAT, BASE_NUM, c_value=best_c_nr, seed=seed).fit(
-            tr_sub[NO_ROUTE_CAT + BASE_NUM], y_tr
-        )
+        best_c_nr, m1_nr = _select_model(tr_sub, val_df, NO_ROUTE_CAT, BASE_NUM, seed=seed)
         p_m1_nr = m1_nr.predict_proba(test_df[NO_ROUTE_CAT + BASE_NUM])[:, 1]
         met_nr = evaluate_probability_predictions(y_test, p_m1_nr)
         for k, v in met_nr.items():
@@ -215,10 +222,7 @@ def run_all_ml_experiments(
 
         # M1 + train-only airport route graph features (M2 research extension ablation)
         tr_g, val_g, test_g = build_train_route_graph_features(tr_sub, [tr_sub, val_df, test_df])
-        best_c_g = _select_best_c(tr_g, val_g, FULL_CAT, BASE_NUM + GRAPH_NUM, seed=seed)
-        m1_g = make_logistic_pipeline(FULL_CAT, BASE_NUM + GRAPH_NUM, c_value=best_c_g, seed=seed).fit(
-            tr_g[FULL_CAT + BASE_NUM + GRAPH_NUM], y_tr
-        )
+        best_c_g, m1_g = _select_model(tr_g, val_g, FULL_CAT, BASE_NUM + GRAPH_NUM, seed=seed)
         p_m1_g = m1_g.predict_proba(test_g[FULL_CAT + BASE_NUM + GRAPH_NUM])[:, 1]
         met_g = evaluate_probability_predictions(y_test, p_m1_g)
         for k, v in met_g.items():
@@ -240,6 +244,8 @@ def run_all_ml_experiments(
                         machine=machine,
                     )
                 )
+
+        del tr_g, val_g, test_g
 
         # M0 alpha sensitivity (10, 100, 1000)
         for alpha in (10.0, 100.0, 1000.0):
@@ -263,6 +269,9 @@ def run_all_ml_experiments(
                         machine=machine,
                     )
                 )
+
+        pd.DataFrame(t1_rows).to_csv(processed_dir / "t1_progress.csv", index=False)
+        pd.DataFrame(t2_rows).to_csv(processed_dir / "t2_progress.csv", index=False)
 
     # T7-01: Month-by-month temporal shift & numeric airport ID stratification
     for month_val in sorted(test_df["MONTH"].unique()):
