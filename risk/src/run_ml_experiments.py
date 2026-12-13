@@ -9,12 +9,12 @@ import platform
 import subprocess
 from typing import Dict, List
 
-import joblib
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import StratifiedShuffleSplit
 
-from .audit_and_split import audit_and_partition
+from .audit_and_split import audit_and_partition, sha256_file
+from .m1_artifacts import save_m1_artifacts
 from .models import (
     SmoothedCarrierBaseline,
     build_train_route_graph_features,
@@ -75,18 +75,31 @@ def run_all_ml_experiments(
     repo_root: Path,
     crosswalk_csv: Path | None = None,
     train_subsample_frac: float = 0.8,
+    m1_only: bool = False,
 ) -> None:
     """Execute T1-01, T2-01, T7-01, calibration, and pool solvency backtest on real data."""
     processed_dir = repo_root / "risk" / "data" / "processed"
     raw_results_dir = repo_root / "results" / "raw"
-    raw_results_dir.mkdir(parents=True, exist_ok=True)
-
     audit, manifest = audit_and_partition(flights_csv, processed_dir, crosswalk_csv=crosswalk_csv)
     train_full = pd.read_csv(processed_dir / "train.csv")
     val_df = pd.read_csv(processed_dir / "val.csv")
-    test_df = pd.read_csv(processed_dir / "test.csv")
-
     git_commit = _git_commit(repo_root)
+    full_c, m1_full_pipe = _select_model(train_full, val_df, FULL_CAT, BASE_NUM, seed=SEEDS[0])
+    save_m1_artifacts(processed_dir, m1_full_pipe, train_full, {
+        "dataset_sha256": audit["source_sha256"],
+        "crosswalk_sha256": audit["crosswalk_sha256"],
+        "splits": {name: manifest["splits"][name] for name in ("train", "val")},
+        "split_sha256": {name: sha256_file(processed_dir / name) for name in ("train.csv", "val.csv", "test.csv")},
+        "training_commit": git_commit,
+        "training_seed": SEEDS[0],
+        "selected_c": full_c,
+    })
+    if m1_only:
+        print(f"M1 quote artifacts written to {processed_dir}")
+        return
+
+    raw_results_dir.mkdir(parents=True, exist_ok=True)
+    test_df = pd.read_csv(processed_dir / "test.csv")
     run_date = date.today().isoformat()
     machine = f"{platform.system()}-{platform.machine()}"
 
@@ -97,14 +110,9 @@ def run_all_ml_experiments(
     y_test = test_df["y"].to_numpy(dtype=int)
 
     # Hold one full-data calibration / pool backtest prediction vector from M1_full
-    full_c, m1_full_pipe = _select_model(train_full, val_df, FULL_CAT, BASE_NUM, seed=SEEDS[0])
     m0_full = SmoothedCarrierBaseline(alpha=100.0).fit(train_full, train_full["y"].to_numpy(dtype=int))
     p_m0_full_test = m0_full.predict_proba(test_df)
 
-    train_full.groupby(["ORIGIN_AIRPORT", "DESTINATION_AIRPORT"])["DISTANCE"].median().to_csv(
-        processed_dir / "route_distances.csv"
-    )
-    joblib.dump(m1_full_pipe, processed_dir / "m1.joblib")
     for name in ("AuditReport.json", "split_manifest.json"):
         (raw_results_dir / name).write_bytes((processed_dir / name).read_bytes())
     p_m1_full_test = m1_full_pipe.predict_proba(test_df[FULL_CAT + BASE_NUM])[:, 1]
@@ -308,6 +316,7 @@ def main() -> None:
     parser.add_argument("--flights-csv", type=Path, required=True, help="Path to Kaggle flights.csv")
     parser.add_argument("--crosswalk-csv", type=Path, default=None, help="Optional numeric-to-IATA airport map")
     parser.add_argument("--train-subsample-frac", type=float, default=0.8)
+    parser.add_argument("--m1-only", action="store_true", help="Export the M1 quote artifacts without rerunning evaluation")
     args = parser.parse_args()
     repo_root = Path(__file__).resolve().parents[2]
     run_all_ml_experiments(
@@ -315,6 +324,7 @@ def main() -> None:
         repo_root=repo_root,
         crosswalk_csv=args.crosswalk_csv,
         train_subsample_frac=args.train_subsample_frac,
+        m1_only=args.m1_only,
     )
 
 

@@ -18,6 +18,7 @@ from src.models import (  # noqa: E402
     compute_ece_and_bins,
     make_logistic_pipeline,
 )
+from src.m1_artifacts import load_m1_artifacts, save_m1_artifacts  # noqa: E402
 from src.policy_v1 import (  # noqa: E402
     PAYOUT_WEI,
     assert_no_leakage_columns,
@@ -78,18 +79,13 @@ def test_eip712_quote_roundtrip_signature():
     signer = Account.create("ants-test-quote-signer")
     buyer = "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
     contract = "0x5FbDB2315678afecb367f032d93F642f64180aa3"
-    quote = build_signed_quote(
-        private_key=signer.key.hex(),
-        buyer=buyer,
-        flight_key="AA-0100-JFK-LAX-2026-12-20",
-        scheduled_departure_utc=1797771600,
-        probability="0.05",
-        safety_loading="0.2",
-        chain_id=31337,
-        verifying_contract=contract,
-        issued_at_utc=1796094000,
-    )
-    assert quote["message"]["premiumWei"] == "600000000000000"
+    params = dict(private_key=signer.key.hex(), buyer=buyer, flight_key="AA-0100-JFK-LAX-2026-12-20",
+                  scheduled_departure_utc=1797771600, probability="0.05", chain_id=31337,
+                  verifying_contract=contract, issued_at_utc=1796094000)
+    with pytest.raises(ValueError, match="zero safety loading"):
+        build_signed_quote(**params, safety_loading="0.2")
+    quote = build_signed_quote(**params)
+    assert quote["message"]["premiumWei"] == "500000000000000"
     msg = dict(quote["message"])
     msg["flightId"] = bytes.fromhex(msg["flightId"][2:])
     msg["nonce"] = bytes.fromhex(msg["nonce"][2:])
@@ -98,6 +94,22 @@ def test_eip712_quote_roundtrip_signature():
     signable = encode_typed_data(domain_data=quote["domain"], message_types=QUOTE_EIP712_TYPES, message_data=msg)
     recovered = Account.recover_message(signable, signature=quote["signature"])
     assert recovered.lower() == signer.address.lower()
+
+
+def test_m1_artifacts_match_one_training_run(tmp_path):
+    train = pd.DataFrame({"ORIGIN_AIRPORT": ["JFK", "JFK", "JFK", "JFK"],
+                          "DESTINATION_AIRPORT": ["LAX", "LAX", "LAX", "LAX"],
+                          "DISTANCE": [2475, 2475, 2477, 2477]})
+    model = make_logistic_pipeline(["ORIGIN_AIRPORT"], ["DISTANCE"], c_value=0.1, seed=17)
+    model.fit(train, [0, 1, 0, 1])
+    save_m1_artifacts(tmp_path, model, train, {"training_seed": 17})
+    restored, distances, version = load_m1_artifacts(tmp_path)
+    assert version.startswith("m1-logreg-2015-")
+    assert distances.loc[("JFK", "LAX"), "DISTANCE"] == 2476
+    np.testing.assert_allclose(restored.predict_proba(train), model.predict_proba(train))
+    (tmp_path / "route_distances.csv").write_text("stale", encoding="utf-8")
+    with pytest.raises(ValueError, match="do not match"):
+        load_m1_artifacts(tmp_path)
 
 
 def test_models_graph_and_solvency_smoke_in_memory():

@@ -20,7 +20,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--risk-only", action="store_true")
     args = parser.parse_args()
-    if (RAW / "Q4_train_routes.csv").exists():
+    if all((RAW / name).exists() for name in ("Q4_train_routes.csv", "Q4_daily_stress.csv")):
         run(["scripts/q4_figures.py"])
     if not args.risk_only:
         # Always draw workflow vector diagram

@@ -54,8 +54,8 @@ export function parseSignedQuote(json: string): SignedQuote {
     || expiresAtUtc !== quoteExpiry(issuedAtUtc, scheduledDepartureUtc) || expiresAtUtc <= issuedAtUtc) {
     throw new Error("Điều khoản hoặc thời hạn báo giá không khớp Policy V1.");
   }
-  if (typeof safetyLoading !== "string" || !/^0(?:\.\d+)?$/.test(safetyLoading)) {
-    throw new Error("Phụ phí không hợp lệ.");
+  if (typeof safetyLoading !== "string" || !/^0(?:\.0+)?$/.test(safetyLoading)) {
+    throw new Error("Báo giá mua theo Policy V1 phải có phụ phí bằng 0.");
   }
   if (typeof flightKey !== "string" || typeof probability !== "string" || !/^(?:0(?:\.\d+)?|1(?:\.0+)?)$/.test(probability)) {
     throw new Error("Thông tin hiển thị của báo giá không hợp lệ.");

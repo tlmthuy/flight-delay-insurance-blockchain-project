@@ -1,6 +1,7 @@
 """Off-chain EIP-712 quote signer matching ANTsFlightInsurance.sol and shared/integration-v1.md."""
 from __future__ import annotations
 
+from decimal import Decimal
 import secrets
 from typing import Any, Dict
 
@@ -49,10 +50,12 @@ def build_signed_quote(
     safety_loading: str = "0",
 ) -> Dict[str, Any]:
     """Build and EIP-712 sign a Policy V1 Quote JSON object."""
+    if Decimal(safety_loading) != 0:
+        raise ValueError("Policy V1 purchase quotes require zero safety loading.")
     flight_id = flight_id_from_key(flight_key)
     purchase_deadline = int(scheduled_departure_utc) - PURCHASE_CUTOFF_SECONDS
     expires_at = min(int(issued_at_utc) + QUOTE_TTL_SECONDS, purchase_deadline)
-    premium_wei = premium_from_probability(probability, PAYOUT_WEI, safety_loading)
+    premium_wei = premium_from_probability(probability, PAYOUT_WEI)
     nonce = nonce_hex or ("0x" + secrets.token_hex(32))
 
     domain = {
@@ -95,6 +98,6 @@ def build_signed_quote(
             "policyVersion": POLICY_VERSION,
             "modelVersion": model_version,
         },
-        "display": {"flightKey": flight_key, "probability": str(probability), "safetyLoading": str(safety_loading)},
+        "display": {"flightKey": flight_key, "probability": str(probability), "safetyLoading": "0"},
         "signature": sig_hex,
     }

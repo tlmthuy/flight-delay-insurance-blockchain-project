@@ -1,11 +1,11 @@
 """Supplementary sensitivity analysis, separate from the registered five seeds."""
 from pathlib import Path
 
-import joblib
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
+from risk.src.m1_artifacts import load_m1_artifacts
 from risk.src.models import SmoothedCarrierBaseline, evaluate_probability_predictions
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,7 +14,7 @@ RAW = ROOT / "results/raw"
 
 
 def main():
-    model = joblib.load(DATA / "m1.joblib")
+    model, _, _ = load_m1_artifacts(DATA, verify_splits=True)
     train = pd.read_csv(DATA / "train.csv", usecols=["AIRLINE", "y"])
     base = SmoothedCarrierBaseline().fit(train, train.y.to_numpy())
     routes = pd.read_csv(DATA / "train.csv", usecols=["ORIGIN_AIRPORT", "DESTINATION_AIRPORT"])

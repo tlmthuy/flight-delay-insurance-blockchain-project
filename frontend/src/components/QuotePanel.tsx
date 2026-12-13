@@ -44,6 +44,7 @@ export function QuotePanel({ flight, quote, quoteError, now, wallet, contractAdd
     quoteBuyer: quote?.message.buyer ?? null,
   });
   const canQuote = timeBlock !== "flight-finalized" && timeBlock !== "deadline-passed";
+  const isFittedM1 = Boolean(quote?.signature && /^m1-logreg-2015-[0-9a-f]{16}$/.test(quote.message.modelVersion));
 
   return (
     <section className="panel quote-panel" aria-labelledby="quote-heading">
@@ -112,8 +113,8 @@ export function QuotePanel({ flight, quote, quoteError, now, wallet, contractAdd
                 </div>
               </div>
               <p className="muted small quote-meta">
-                <strong>{quote.message.modelVersion === "m1-logreg-2015" ? "Xác suất M1 (2015)" : "Xác suất minh họa"}</strong> {(Number(quote.display.probability) * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%
-                {quote.signature && <> · λ = {Number(quote.display.safetyLoading ?? 0) * 100}% · p và λ chỉ để hiển thị, phí wei đã ký</>}
+                <strong>{isFittedM1 ? "Xác suất M1 (2015)" : "Xác suất minh họa"}</strong> {(Number(quote.display.probability) * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%
+                {quote.signature && " · Xác suất chỉ để hiển thị, phí wei đã ký"}
                 {quote.message.buyer && <> · Ví <code>{shortAddress(quote.message.buyer)}</code></>}
               </p>
             </>

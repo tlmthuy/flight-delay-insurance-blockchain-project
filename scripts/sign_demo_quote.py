@@ -35,16 +35,15 @@ def read_contract(address: str, function: str, output: list[str], argument: str 
     return decode(output, bytes.fromhex(result[2:]))
 
 
-def predict_m1(flight):
+def predict_m1(flight: dict, processed: Path) -> tuple[str, str]:
     """Use scheduled local time and the route distance seen in the training set."""
     from datetime import datetime
     from zoneinfo import ZoneInfo
 
-    import joblib
     import pandas as pd
+    from risk.src.m1_artifacts import load_m1_artifacts
 
-    processed = ROOT / "risk/data/processed"
-    distances = pd.read_csv(processed / "route_distances.csv", index_col=[0, 1])
+    model, distances, version = load_m1_artifacts(processed)
     route = (flight["origin"], flight["destination"])
     if route not in distances.index:
         raise ValueError("Route absent from training data")
@@ -53,8 +52,7 @@ def predict_m1(flight):
                AIRLINE=flight["carrier"], ORIGIN_AIRPORT=route[0], DESTINATION_AIRPORT=route[1],
                SCHED_DEP_HOUR=departure.hour, DISTANCE=distances.loc[route, "DISTANCE"],
                SCHEDULED_TIME=(flight["scheduledArrivalUtc"] - flight["scheduledDepartureUtc"]) / 60)
-    model = joblib.load(processed / "m1.joblib")
-    return format(model.predict_proba(pd.DataFrame([row]))[0, 1], ".16f")
+    return format(model.predict_proba(pd.DataFrame([row]))[0, 1], ".16f"), version
 
 
 def main() -> None:
@@ -63,7 +61,7 @@ def main() -> None:
     parser.add_argument("--flight-key", required=True)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--m1", action="store_true", help="Use the locally trained M1 instead of sample data")
-    parser.add_argument("--loading", default="0", choices=["0", "0.1", "0.2", "0.3", "0.5"])
+    parser.add_argument("--loading", default="0", choices=["0"], help="Policy V1 quotes use zero safety loading")
     args = parser.parse_args()
 
     try:
@@ -83,9 +81,11 @@ def main() -> None:
         registered, departure, _, result = read_contract(
             address, "getFlight(bytes32)", ["bool", "uint64", "uint64", "uint8", "int32", "uint64"], flight["flightId"][2:]
         )[:4]
-        now = int(rpc("eth_getBlockByNumber", "latest", False)["timestamp"], 16)
-        if not registered or departure != flight["scheduledDepartureUtc"] or result or now >= departure - PURCHASE_CUTOFF_SECONDS:
-            raise ValueError("The flight is unregistered, has a final result, or is past the purchase cutoff.")
+        if not registered or departure != flight["scheduledDepartureUtc"] or result:
+            raise ValueError("The flight is unregistered, differs from the catalog, or has a final result.")
+        now = int(rpc("eth_getBlockByNumber", "pending", False)["timestamp"], 16)
+        if now >= departure - PURCHASE_CUTOFF_SECONDS:
+            raise ValueError("The flight is past the purchase cutoff.")
 
         key = os.environ.get("ANTS_DEMO_QUOTE_KEY") or getpass.getpass("Local Hardhat quote signer key: ")
         try:
@@ -95,13 +95,15 @@ def main() -> None:
         (configured_signer,) = read_contract(address, "quoteSigner()", ["address"])
         if supplied_signer.lower() != configured_signer.lower() or configured_signer.lower() != meta["quoteSigner"].lower():
             raise ValueError("The key does not belong to the configured local quote signer.")
-        probability = predict_m1(flight) if args.m1 else flight["probability"]
-        version = "m1-logreg-2015" if args.m1 else "sample-fixture"
+        probability, version = predict_m1(flight, ROOT / "risk/data/processed") if args.m1 else (flight["probability"], "sample-fixture")
+        now = int(rpc("eth_getBlockByNumber", "pending", False)["timestamp"], 16)
+        if now >= departure - PURCHASE_CUTOFF_SECONDS:
+            raise ValueError("The flight is past the purchase cutoff.")
         quote = build_signed_quote(key, to_checksum_address(args.buyer), args.flight_key, departure,
                                    probability, 31337, address, now, version, safety_loading=args.loading)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(quote, indent=2) + "\n", encoding="utf-8")
-        print(f"Signed sample quote for {args.flight_key}: {args.output}")
+        print(f"Signed {version} quote for {args.flight_key}: {args.output}")
     except (KeyError, TypeError, ValueError, OSError) as exc:
         parser.exit(1, f"Could not sign quote: {exc}\n")
 

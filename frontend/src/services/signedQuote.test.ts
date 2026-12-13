@@ -14,10 +14,12 @@ describe("signed quote intake", () => {
     const signature = await signer.signTypedData(sample.domain, quoteTypes, sample.message);
     const signed = parseSignedQuote(JSON.stringify({ ...sample, signature }));
     expect(signed.display.safetyLoading).toBe("0");
-    const display = { ...signed.display, safetyLoading: "0.2" };
-    expect(parseSignedQuote(JSON.stringify({ ...signed, display })).display.safetyLoading).toBe("0.2");
-    display.safetyLoading = "-1";
-    expect(() => parseSignedQuote(JSON.stringify({ ...signed, display }))).toThrow();
+    const display = { ...signed.display, safetyLoading: "0.00" };
+    expect(parseSignedQuote(JSON.stringify({ ...signed, display })).display.safetyLoading).toBe("0.00");
+    for (const safetyLoading of ["0.2", "-1"]) {
+      expect(() => parseSignedQuote(JSON.stringify({ ...signed, display: { ...display, safetyLoading } })))
+        .toThrow(/phụ phí bằng 0/);
+    }
     expect(signed.message.premiumWei).toBe("500000000000000");
     expect(quoteContextError(signed, flight, buyer, 31337, address, now)).toBeNull();
     expect(quoteContextError(signed, flight, Wallet.createRandom().address, 31337, address, now)).toMatch(/ví/);

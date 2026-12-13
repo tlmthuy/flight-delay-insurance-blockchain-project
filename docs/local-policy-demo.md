@@ -5,7 +5,7 @@ Chạy từ checkout ANTs. Dùng tài khoản thử nghiệm riêng cho đồ á
 ## Phạm vi nhánh và các điểm Nguyên cần rà
 
 - Nhánh `codex/ants-policy-v1-demo` nối báo giá có chữ ký vào DApp, thêm lệnh deploy/demo local và đọc lại policy theo ví/chuyến sau khi reload. Solidity và pipeline `risk/` giữ nguyên so với bản `main` dùng để tách nhánh.
-- Kiểm tra quote từ pipeline `risk/` nạp được vào DApp với đúng chain ID, contract, buyer, flight key, phí theo wei và hạn hiệu lực. Quote trong runbook dùng dữ liệu mẫu. Xác suất hiển thị từ dữ liệu mẫu được gắn nhãn minh họa.
+- Kiểm tra quote từ pipeline `risk/` nạp được vào DApp với đúng chain ID, contract, buyer, flight key, phí theo wei và hạn hiệu lực. Bước ký mặc định dùng fixture và gắn nhãn xác suất minh họa. Dùng bước M1 ở cuối trang khi có đủ artifact.
 - Sau khi mua, reload DApp và kết nối lại cùng ví để xác nhận policy vẫn hiện. Đổi ví để kiểm tra policy cũ chỉ hiện cho người mua. Ghi lại bước tái hiện nếu kết quả khác.
 - Khi chạy T1/T2/T7 trên Flights 2015, bàn giao CSV, biểu đồ và lệnh chạy cho người tổng hợp báo cáo. Trạng thái chạy Week 5 và các phép đo blockchain nằm trong [deviations](../results/DEVIATIONS.md) và [manifest](../results/RESULTS_MANIFEST.csv).
 
@@ -73,12 +73,12 @@ Kiểm tra `PurchaseClosed` và `NotOracle` bằng `npm.cmd --prefix blockchain 
 
 ## Báo giá M1 sau khi huấn luyện
 
-Sau bước deploy ở trên, dùng PowerShell từ gốc dự án. Chỉ dùng model do chính nhóm tạo tại `risk/data/processed/m1.joblib`. Tham số λ = 20% dưới đây dùng để kiểm tra đường truyền phí.
+Sau bước deploy ở trên, dùng PowerShell từ gốc dự án. Đặt `m1.joblib`, `route_distances.csv` và `m1_manifest.json` từ **cùng một lần train của nhóm** trong `risk/data/processed/`. Nếu mới có hai file cũ, chạy lệnh ML trong README với thêm cờ `--m1-only` để xuất lại đủ ba file. Dùng phiên bản scikit-learn ghi trong manifest.
 
 ```powershell
 $deployment = Get-Content shared/deployments/local.json -Raw | ConvertFrom-Json
 $catalog = Get-Content frontend/public/demo-flights.json -Raw | ConvertFrom-Json
-.\.venv\Scripts\python.exe -m scripts.sign_demo_quote --buyer $deployment.buyer --flight-key $catalog.flights[0].flightKey --m1 --loading 0.2 --output outputs/demo/quote_sample_signed.json
+.\.venv\Scripts\python.exe -m scripts.sign_demo_quote --buyer $deployment.buyer --flight-key $catalog.flights[0].flightKey --m1 --output outputs/demo/quote_m1_signed.json
 ```
 
-Dùng tài khoản thử Hardhat #1 để ký và ví #3 để mua. Lịch bay là dữ liệu demo. Xác suất do M1 2015 suy ra từ lịch, giờ địa phương và trung vị khoảng cách tuyến trong tập train. DApp hiển thị p và λ ngoài chữ ký. Chữ ký bảo vệ phí wei và modelVersion. Quote có hạn tối đa 900 giây theo giờ chain. Ký lại trước khi quay video, sau khi reset hoặc khi đổi ví. Không đưa khóa hay file quote vào Git.
+Dùng tài khoản thử Hardhat #1 để ký và ví #3 để mua. Lịch bay là dữ liệu demo. Xác suất do M1 2015 suy ra từ lịch, giờ địa phương và trung vị khoảng cách tuyến trong tập train. DApp hiển thị xác suất ngoài chữ ký. Chữ ký bảo vệ phí wei và `modelVersion`. Phụ phí khi mua theo Policy V1 bằng 0%. Quote có hạn tối đa 900 giây theo giờ chain. Ký lại trước khi quay video, sau khi reset hoặc khi đổi ví. Không đưa khóa hay file quote vào Git.

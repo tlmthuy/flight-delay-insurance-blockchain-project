@@ -136,10 +136,11 @@ export async function purchaseReceipt(hash: string): Promise<TransactionReceipt 
 export async function sendPurchase(signer: JsonRpcSigner, flight: Flight, quote: SignedQuote): Promise<ContractTransactionResponse> {
   if ((await signer.provider.getNetwork()).chainId !== BigInt(config.chainId)
     || (await provider.getNetwork()).chainId !== BigInt(config.chainId)) throw new Error("Hãy chuyển ví sang mạng local đã cấu hình.");
-  const block = await provider.getBlock("latest");
+  const block = await provider.send("eth_getBlockByNumber", ["pending", false]).catch(() => null)
+    ?? await provider.send("eth_getBlockByNumber", ["latest", false]);
   if (!block) throw new Error("Không đọc được thời gian của chain local.");
   const buyer = await signer.getAddress();
-  const issue = quoteContextError(quote, flight, buyer, config.chainId, config.contractAddress, block.timestamp);
+  const issue = quoteContextError(quote, flight, buyer, config.chainId, config.contractAddress, Number(block.timestamp));
   if (issue) throw new Error(issue);
 
   const contract = await insurance(signer);

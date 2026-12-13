@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 
-// The contract checks deadlines against block.timestamp, which can run ahead of
-// the wall clock when a local chain is time-warped for the demo. We estimate
-// chain time as wall clock + max(0, latestBlock.timestamp − wall clock at fetch).
+// Use the pending block's timestamp for the next transaction and the last
+// mined block's number for display. Local chain time can differ from wall time.
 // This is a display estimate only; the contract decides at confirmation time.
 
 const POLL_MS = 5000;
@@ -14,15 +13,15 @@ export interface ChainTime {
   blockNumber: number | null;
 }
 
-async function fetchLatestBlock(rpcUrl: string): Promise<{ number: number; timestamp: number }> {
+async function fetchBlockTime(rpcUrl: string, tag: "latest" | "pending"): Promise<{ number: number | null; timestamp: number }> {
   const res = await fetch(rpcUrl, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getBlockByNumber", params: ["latest", false] }),
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getBlockByNumber", params: [tag, false] }),
   });
   const body = await res.json();
   if (!body.result) throw new Error(body.error?.message ?? "No block returned");
-  return { number: Number(body.result.number), timestamp: Number(body.result.timestamp) };
+  return { number: body.result.number === null ? null : Number(body.result.number), timestamp: Number(body.result.timestamp) };
 }
 
 export function useChainTime(rpcUrl: string): ChainTime {
@@ -40,10 +39,13 @@ export function useChainTime(rpcUrl: string): ChainTime {
     let cancelled = false;
     const poll = async () => {
       try {
-        const block = await fetchLatestBlock(rpcUrl);
+        const [latest, pending] = await Promise.all([
+          fetchBlockTime(rpcUrl, "latest"), fetchBlockTime(rpcUrl, "pending").catch(() => null),
+        ]);
         if (cancelled) return;
-        setOffset(Math.max(0, block.timestamp - Math.floor(Date.now() / 1000)));
-        setBlockNumber(block.number);
+        const chainTimestamp = Math.max(latest.timestamp, pending?.timestamp ?? latest.timestamp);
+        setOffset(chainTimestamp - Math.floor(Date.now() / 1000));
+        setBlockNumber(latest.number);
         setSource("chain");
       } catch {
         if (cancelled) return;
