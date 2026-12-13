@@ -94,6 +94,8 @@ def cmd_runs(a) -> None:
         b = base[base["metric"] == met]
         j = g.merge(b, on=key, suffixes=("", "_b"))
         d = (j["value"] - j["value_b"]).to_numpy(dtype=float)
+        if met in ("brier", "ece"):
+            d = -d  # Positive always means an improvement.
         n = len(d)
         if n < 2:
             continue

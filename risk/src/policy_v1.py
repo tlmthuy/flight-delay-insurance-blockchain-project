@@ -82,12 +82,15 @@ def flight_id_from_key(flight_key: str) -> str:
     return "0x" + keccak(text=flight_key).hex()
 
 
-def premium_from_probability(probability: str | Decimal | float, payout_wei: int = PAYOUT_WEI) -> int:
-    """Exact Decimal ceiling premiumWei = max(1, ceil(p * payoutWei))."""
+def premium_from_probability(probability: str | Decimal | float, payout_wei: int = PAYOUT_WEI, safety_loading: str = "0") -> int:
+    """Exact Decimal ceiling premiumWei = max(1, ceil((1 + loading) * p * payoutWei))."""
     p = Decimal(str(probability))
     if p < Decimal("0") or p > Decimal("1"):
         raise ValueError(f"Probability must be within [0, 1], got {probability}")
-    raw = (p * Decimal(payout_wei)).to_integral_value(rounding=ROUND_CEILING)
+    loading = Decimal(str(safety_loading))
+    if not loading.is_finite() or loading < 0:
+        raise ValueError("Loading must be finite and nonnegative")
+    raw = ((1 + loading) * p * Decimal(payout_wei)).to_integral_value(rounding=ROUND_CEILING)
     return max(1, int(raw))
 
 

@@ -7,5 +7,5 @@ dataset:
 pool_backtest:
   initial_capital_eth: 5.0
   payout_eth: 0.01
-  safety_loadings: [0.0, 0.10, 0.20, 0.30]
+  safety_loadings: [0.0, 0.10, 0.20, 0.30, 0.50]
   concurrent_batch_size: 200

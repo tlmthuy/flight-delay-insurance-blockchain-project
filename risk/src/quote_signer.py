@@ -46,12 +46,13 @@ def build_signed_quote(
     issued_at_utc: int,
     model_version: str = "m1-logreg-2015",
     nonce_hex: str | None = None,
+    safety_loading: str = "0",
 ) -> Dict[str, Any]:
     """Build and EIP-712 sign a Policy V1 Quote JSON object."""
     flight_id = flight_id_from_key(flight_key)
     purchase_deadline = int(scheduled_departure_utc) - PURCHASE_CUTOFF_SECONDS
     expires_at = min(int(issued_at_utc) + QUOTE_TTL_SECONDS, purchase_deadline)
-    premium_wei = premium_from_probability(probability, PAYOUT_WEI)
+    premium_wei = premium_from_probability(probability, PAYOUT_WEI, safety_loading)
     nonce = nonce_hex or ("0x" + secrets.token_hex(32))
 
     domain = {
@@ -94,6 +95,6 @@ def build_signed_quote(
             "policyVersion": POLICY_VERSION,
             "modelVersion": model_version,
         },
-        "display": {"flightKey": flight_key, "probability": str(probability)},
+        "display": {"flightKey": flight_key, "probability": str(probability), "safetyLoading": str(safety_loading)},
         "signature": sig_hex,
     }
