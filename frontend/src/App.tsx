@@ -2,8 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { isError, type ContractTransactionResponse, type TransactionReceipt } from "ethers";
 import { config } from "./config";
 import { listFlights, requestQuote } from "./services/quoteService";
-import { loadDemoFlights, purchaseError, purchaseReceipt, readPolicy, sendPurchase, verifyPurchase } from "./services/insuranceClient";
+import { findPolicy, loadDemoFlights, purchaseError, purchaseReceipt, readPolicy, sendPurchase, verifyPurchase } from "./services/insuranceClient";
 import { parseSignedQuote, quoteContextError, type SignedQuote } from "./services/signedQuote";
+import { DELAY_THRESHOLD_MINUTES, PAYOUT_WEI, purchaseBlockReason } from "./lib/policyV1";
+import { formatEth } from "./lib/format";
 import type { Quote } from "./types";
 import { useChainTime } from "./web3/useChainTime";
 import { useWallet } from "./web3/useWallet";
@@ -21,16 +23,28 @@ interface Purchase {
   error?: string;
 }
 
+const selectionKey = `ants:flight:${config.chainId}:${config.contractAddress}`;
+
+function restoreSelection(): string | null {
+  try { return typeof window === "undefined" ? null : window.sessionStorage.getItem(selectionKey); }
+  catch { return null; }
+}
+
 export default function App() {
   const wallet = useWallet(config);
   const chainTime = useChainTime(config.rpcUrl);
   const [flights, setFlights] = useState(listFlights);
+  const [catalogReady, setCatalogReady] = useState(!config.contractAddress);
   const [catalogError, setCatalogError] = useState<string | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState(restoreSelection);
   const [preview, setPreview] = useState<{ context: string; quote: Quote } | null>(null);
   const [signed, setSigned] = useState<{ context: string; quote: SignedQuote } | null>(null);
   const [fileError, setFileError] = useState<{ context: string; message: string } | null>(null);
   const [purchase, setPurchase] = useState<Purchase | null>(null);
+  const [policyLookup, setPolicyLookup] = useState<{
+    context: string; policy: Awaited<ReturnType<typeof findPolicy>>; error?: string;
+  } | null>(null);
+  const [policyRefresh, setPolicyRefresh] = useState(0);
   const busy = useRef(false);
   const fileVersion = useRef(0);
   const submitted = useRef<ContractTransactionResponse | null>(null);
@@ -43,6 +57,13 @@ export default function App() {
   const context = `${wallet.chainId}:${config.contractAddress}:${wallet.account}:${selectedFlight?.flightId}`;
   const signedQuote = signed?.context === context ? signed.quote : null;
   const shownPurchase = purchase?.context === context ? purchase : null;
+  const currentLookup = policyLookup?.context === context ? policyLookup : null;
+  const restoredPolicy = currentLookup?.policy;
+  const displayPurchase = restoredPolicy && (!shownPurchase || shownPurchase.phase === "failed")
+    ? { phase: "confirmed" as const, ...restoredPolicy }
+    : shownPurchase;
+  const lookupBuyer = catalogReady && !catalogError && config.contractAddress && wallet.isCorrectChain ? wallet.account : null;
+  const lookingUpPolicy = Boolean(lookupBuyer && selectedFlight && !currentLookup);
   const quoteIssue = signedQuote && selectedFlight
     ? quoteContextError(signedQuote, selectedFlight, wallet.account, config.chainId, config.contractAddress, chainTime.now)
     : null;
@@ -51,12 +72,36 @@ export default function App() {
     if (!config.contractAddress) return;
     let active = true;
     loadDemoFlights().then((catalog) => {
-      if (active) setFlights(catalog);
+      if (active) { setFlights(catalog); setCatalogReady(true); }
     }).catch((error) => {
-      if (active) setCatalogError(purchaseError(error));
+      if (active) { setCatalogError(purchaseError(error)); setCatalogReady(true); }
     });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (!catalogReady || selectedFlight || !flights.length) return;
+    const firstAvailable = flights.find((flight) => !purchaseBlockReason(chainTime.now, flight, null));
+    setSelectedId((firstAvailable ?? flights[0]).flightKey);
+  }, [catalogReady, chainTime.now, flights, selectedFlight]);
+
+  useEffect(() => {
+    if (!catalogReady || !selectedFlight) return;
+    try { window.sessionStorage.setItem(selectionKey, selectedFlight.flightKey); }
+    catch { /* The flight can still be selected when storage is unavailable. */ }
+  }, [catalogReady, selectedFlight]);
+
+  useEffect(() => {
+    if (!lookupBuyer || !selectedFlight) return;
+    let active = true;
+    findPolicy(lookupBuyer, selectedFlight.flightId).then((policy) => {
+      if (active) setPolicyLookup({ context, policy });
+    }).catch((error) => {
+      if (active) setPolicyLookup((previous) => ({ context,
+        policy: previous?.context === context ? previous.policy : null, error: purchaseError(error) }));
+    });
+    return () => { active = false; };
+  }, [context, lookupBuyer, policyRefresh, selectedFlight]);
 
   const fetchPreview = useCallback(async () => {
     if (!selectedFlight) return;
@@ -120,7 +165,8 @@ export default function App() {
   }
 
   async function buy() {
-    if (busy.current || purchase?.phase === "pending" || !selectedFlight || !signedQuote || quoteIssue || !wallet.isCorrectChain) return;
+    if (busy.current || purchase?.phase === "pending" || restoredPolicy || lookingUpPolicy
+      || !selectedFlight || !signedQuote || quoteIssue || !wallet.isCorrectChain) return;
     busy.current = true;
     let attempt: Purchase = { context, quote: signedQuote, phase: "signing" };
     submitted.current = null;
@@ -162,9 +208,12 @@ export default function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <div>
-          <h1>ANTs Flight Insurance</h1>
-          <p className="muted small">Bảo hiểm tham số trễ/hủy chuyến bay · bản demo trên local EVM, ETH thử nghiệm</p>
+        <div className="brand">
+          <img className="brand-mark" src={`${import.meta.env.BASE_URL}ants-mark.png`} alt="" width="38" height="38" />
+          <div>
+            <span className="brand-name">ANTs</span>
+            <span className="brand-label">Flight Insurance</span>
+          </div>
         </div>
         <WalletBar wallet={wallet} chainTime={chainTime} targetChainId={config.chainId} targetChainName={config.chainName} />
       </header>
@@ -178,8 +227,30 @@ export default function App() {
         </section>
       )}
 
-      <main className="layout">
-        <FlightList flights={flights} selectedId={selectedId} now={chainTime.now} onSelect={setSelectedId} />
+      <main>
+        <div className="workspace-heading">
+          <div>
+            <h1>Bảo hiểm chuyến bay</h1>
+            <p>Chọn chuyến, xem báo giá và mua bảo hiểm bằng ví thử nghiệm.</p>
+          </div>
+          <dl className="policy-overview" aria-label="Điều khoản Policy V1">
+            <div><dt>Quyền lợi cố định</dt><dd>{formatEth(PAYOUT_WEI)} <span>ETH</span></dd></div>
+            <div><dt>Trễ đến từ</dt><dd>{DELAY_THRESHOLD_MINUTES} <span>phút</span></dd></div>
+          </dl>
+        </div>
+        <div className="layout">
+        <div className="departures-column">
+          <FlightList flights={flights} selectedId={selectedId} now={chainTime.now} onSelect={setSelectedId} />
+          <section className="panel coverage" aria-labelledby="coverage-heading">
+            <h2 id="coverage-heading">Điều kiện chi trả</h2>
+            <dl>
+              <div><dt>Trễ từ {DELAY_THRESHOLD_MINUTES} phút hoặc hủy</dt><dd>Đủ điều kiện</dd></div>
+              <div><dt>Chuyển hướng không hủy</dt><dd>Không chi trả</dd></div>
+              <div><dt>Chưa có kết quả</dt><dd>Tiếp tục chờ</dd></div>
+            </dl>
+            <p className="muted small">Mỗi ví mua một policy cho mỗi chuyến. Oracle demo gửi kết quả mô phỏng.</p>
+          </section>
+        </div>
         <QuotePanel
           flight={selectedFlight}
           quote={signedQuote ?? (preview?.context === context ? preview.quote : null)}
@@ -187,13 +258,16 @@ export default function App() {
           now={chainTime.now}
           wallet={wallet}
           contractAddress={config.contractAddress}
-          purchase={shownPurchase}
+          purchase={displayPurchase}
+          policyLookupError={currentLookup?.error ?? null}
           purchaseBlocked={Boolean(catalogError || quoteIssue || fileError?.context === context || purchase?.phase === "signing"
-            || purchase?.phase === "pending" || shownPurchase?.phase === "confirmed")}
+            || purchase?.phase === "pending" || displayPurchase?.phase === "confirmed" || lookingUpPolicy)}
           onLoadQuote={loadQuote}
           onBuy={buy}
-          onRefreshPurchase={refreshPurchase}
+          onRefreshPurchase={displayPurchase === shownPurchase && shownPurchase?.hash
+            ? refreshPurchase : () => setPolicyRefresh((value) => value + 1)}
         />
+        </div>
       </main>
     </div>
   );

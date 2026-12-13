@@ -1,6 +1,6 @@
 import type { Flight, Quote } from "../types";
 import { formatAirportTime, formatDuration, formatEth, formatUtc, shortAddress } from "../lib/format";
-import { DELAY_THRESHOLD_MINUTES, purchaseBlockReason, purchaseDeadline } from "../lib/policyV1";
+import { purchaseBlockReason, purchaseDeadline } from "../lib/policyV1";
 import { purchaseBlockers } from "../lib/purchaseGate";
 import { POLICY_STATUS } from "../services/insuranceClient";
 import type { WalletState } from "../web3/useWallet";
@@ -14,19 +14,18 @@ interface Props {
   contractAddress: string | null;
   purchase: { phase: "signing" | "pending" | "confirmed" | "failed"; hash?: string; id?: string; status?: number; error?: string } | null;
   purchaseBlocked: boolean;
+  policyLookupError: string | null;
   onLoadQuote(file: File): void;
   onBuy(): void;
   onRefreshPurchase(): void;
 }
 
-const QUOTE_WARNING_SECONDS = 60;
-
-export function QuotePanel({ flight, quote, quoteError, now, wallet, contractAddress, purchase, purchaseBlocked,
+export function QuotePanel({ flight, quote, quoteError, now, wallet, contractAddress, purchase, purchaseBlocked, policyLookupError,
   onLoadQuote, onBuy, onRefreshPurchase }: Props) {
   if (!flight) {
     return (
-      <section className="panel">
-        <h2>Báo giá</h2>
+      <section className="panel quote-panel empty-panel" aria-labelledby="quote-heading">
+        <h2 id="quote-heading">Báo giá bảo hiểm</h2>
         <p className="muted">Chọn một chuyến bay để xem báo giá và điều khoản.</p>
       </section>
     );
@@ -46,140 +45,128 @@ export function QuotePanel({ flight, quote, quoteError, now, wallet, contractAdd
   const canQuote = timeBlock !== "flight-finalized" && timeBlock !== "deadline-passed";
 
   return (
-    <section className="panel">
+    <section className="panel quote-panel" aria-labelledby="quote-heading">
       <div className="panel-head">
-        <div>
-          <h2>
-            {flight.carrierName} · {flight.carrier} {flight.flightNumber}
-          </h2>
-          <p className="muted">
-            {flight.originCity} ({flight.origin}) → {flight.destinationCity} ({flight.destination})
-          </p>
+        <h2 id="quote-heading">Báo giá bảo hiểm</h2>
+        <span className="policy-tag">Policy V1</span>
+      </div>
+      <div className="itinerary">
+        <div className="itinerary-header">
+          <strong>{flight.carrier} {flight.flightNumber}</strong>
+          <span>{flight.carrierName}</span>
         </div>
-        <code className="flight-id" title={`flightId (bytes32) = keccak256("${flight.flightKey}")
-${flight.flightId}`}>
-          {flight.flightKey}
-        </code>
+        <div className="itinerary-route">
+          <div><strong>{flight.origin}</strong><span>{flight.originCity}</span></div>
+          <span className="route-track" aria-hidden="true"><span /></span>
+          <div><strong>{flight.destination}</strong><span>{flight.destinationCity}</span></div>
+        </div>
+        <dl className="schedule">
+          <div>
+            <dt>Khởi hành · giờ {flight.origin}</dt>
+            <dd title={formatUtc(flight.scheduledDepartureUtc)}>{formatAirportTime(flight.scheduledDepartureUtc, flight.originTimeZone)}</dd>
+          </div>
+          <div>
+            <dt>Đến nơi · giờ {flight.destination}</dt>
+            <dd title={formatUtc(flight.scheduledArrivalUtc)}>{formatAirportTime(flight.scheduledArrivalUtc, flight.destinationTimeZone)}</dd>
+          </div>
+        </dl>
       </div>
 
-      <dl className="grid-2">
+      <dl className="deadlines">
         <div>
-          <dt>Khởi hành dự kiến (giờ {flight.origin})</dt>
-          <dd>{formatAirportTime(flight.scheduledDepartureUtc, flight.originTimeZone)}</dd>
-          <dd className="muted small">{formatUtc(flight.scheduledDepartureUtc)}</dd>
-        </div>
-        <div>
-          <dt>Đến dự kiến (giờ {flight.destination})</dt>
-          <dd>{formatAirportTime(flight.scheduledArrivalUtc, flight.destinationTimeZone)}</dd>
-          <dd className="muted small">{formatUtc(flight.scheduledArrivalUtc)}</dd>
-        </div>
-        <div>
-          <dt>Hạn mua (giờ {flight.origin})</dt>
-          <dd>{formatAirportTime(deadline, flight.originTimeZone)}</dd>
-          <dd className="muted small">
-            {now < deadline ? `Còn ${formatDuration(deadline - now)}` : "Đã qua hạn mua"}
-          </dd>
+          <dt>Hạn mua · giờ {flight.origin}</dt>
+          <dd>{now < deadline ? "Còn " + formatDuration(deadline - now) : "Đã qua hạn mua"}</dd>
+          <dd className="muted small">{formatAirportTime(deadline, flight.originTimeZone)}</dd>
         </div>
         <div>
           <dt>Hiệu lực báo giá</dt>
           {quote && canQuote ? (
             <>
-              <dd className={quoteLeft <= QUOTE_WARNING_SECONDS ? "text-warn" : ""}>
-                {quoteLeft > 0 ? `Còn ${formatDuration(quoteLeft)}` : "Đã hết hạn"}
+              <dd className={quoteLeft <= 60 ? "text-warn" : ""}>
+                {quoteLeft > 0 ? "Còn " + formatDuration(quoteLeft) : "Đã hết hạn"}
               </dd>
               <dd className="muted small">Hết hạn {formatUtc(quote.message.expiresAtUtc)}</dd>
             </>
           ) : (
-            <dd className="muted">—</dd>
+            <dd>—</dd>
           )}
         </div>
       </dl>
 
+      {quoteError && <p className="text-error" role="alert">{quoteError}</p>}
       {canQuote && (
-        <div className="quote-box">
-          {quoteError && <p className="text-error">{quoteError}</p>}
-          <label>
-            Nạp báo giá đã ký{" "}
-            <input type="file" accept=".json,application/json" onChange={(event) => {
-              const file = event.currentTarget.files?.[0];
-              if (file) onLoadQuote(file);
-              event.currentTarget.value = "";
-            }} />
-          </label>
+        <div className="quote-box quote-details">
           {quote && (
             <>
               <div className="quote-numbers">
                 <div>
                   <span className="label">Phí bảo hiểm</span>
-                  <span className="big">{formatEth(quote.message.premiumWei)} ETH</span>
+                  <span className="big">{formatEth(quote.message.premiumWei)} <span>ETH</span></span>
                   <span className="muted small">{quote.message.premiumWei} wei · chưa gồm gas</span>
                 </div>
                 <div>
                   <span className="label">Quyền lợi</span>
-                  <span className="big">{formatEth(quote.message.payoutWei)} ETH</span>
-                  <span className="muted small">trả một lần nếu đủ điều kiện</span>
+                  <span className="big">{formatEth(quote.message.payoutWei)} <span>ETH</span></span>
+                  <span className="muted small">Trả một lần nếu đủ điều kiện</span>
                 </div>
               </div>
-              <p className="muted small">
-                Xác suất phát sinh bồi thường ước tính {(Number(quote.display.probability) * 100).toFixed(1)}% · mô hình{" "}
-                <code>{quote.message.modelVersion}</code> · policy {quote.message.policyVersion} · nonce{" "}
-                <code>{shortAddress(quote.message.nonce)}</code> · cho ví {quote.message.buyer ? shortAddress(quote.message.buyer) : "chưa kết nối"}
+              <p className="muted small quote-meta">
+                <strong>Xác suất minh họa</strong> {(Number(quote.display.probability) * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%
+                {quote.signature && " · Không nằm trong chữ ký báo giá"}
+                {quote.message.buyer && <> · Ví <code>{shortAddress(quote.message.buyer)}</code></>}
               </p>
-              {!quote.signature && (
-                <p className="banner">
-                  Báo giá mẫu từ fixture, chưa được ký và chưa dùng để mua được. Xác suất là số minh họa, không phải kết
-                  quả mô hình.
-                </p>
-              )}
-              {quote.signature && quote.message.modelVersion === "sample-fixture" && (
-                <p className="muted small">Báo giá demo đã ký từ dữ liệu mẫu.</p>
-              )}
             </>
           )}
+          <div className="quote-file">
+            <label className="file-control">
+              <span>{quote?.signature ? "Thay file báo giá" : "Nạp báo giá đã ký"}</span>
+              <input type="file" accept=".json,application/json" onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                if (file) onLoadQuote(file);
+                event.currentTarget.value = "";
+              }} />
+            </label>
+            <span className="muted small">{quote?.signature ? "Đã nạp báo giá" : "Tệp JSON"}</span>
+          </div>
         </div>
       )}
 
-      <h3>Điều kiện chi trả (Policy V1)</h3>
-      <ul className="terms">
-        <li>
-          Chuyến bị <strong>hủy</strong>, hoặc đến sân bay đích <strong>trễ từ {DELAY_THRESHOLD_MINUTES} phút</strong> trở
-          lên so với giờ đến dự kiến (trễ đúng {DELAY_THRESHOLD_MINUTES} phút vẫn được chi trả).
-        </li>
-        <li>
-          Chuyến <strong>chuyển hướng</strong> mà không bị hủy: kết thúc, không chi trả.
-        </li>
-        <li>
-          Chưa có kết quả: policy giữ trạng thái chờ, quỹ vẫn giữ đủ tiền bồi thường. Có thể liên hệ hỗ trợ kèm giấy tờ
-          xác minh.
-        </li>
-        <li>Mỗi ví chỉ mua một policy cho mỗi chuyến. Kết quả chuyến bay trong bản demo do oracle mô phỏng gửi.</li>
-      </ul>
-
       <div className="buy-row">
+        {blockers.length > 0 && (
+          <ul className="blockers">
+            {blockers.map((reason) => <li key={reason}>{reason}</li>)}
+          </ul>
+        )}
         <button className="button" disabled={purchaseBlocked || blockers.length > 0} onClick={onBuy}>
           Mua bảo hiểm
         </button>
-        {blockers.length > 0 && (
-          <ul className="blockers">
-            {blockers.map((reason) => (
-              <li key={reason}>{reason}</li>
-            ))}
-          </ul>
-        )}
       </div>
+
       {purchase && (
-        <div className="quote-box" aria-live="polite">
+        <div className="quote-box receipt" aria-live="polite">
           {purchase.phase === "signing" && <p>Đang chờ xác nhận trong MetaMask.</p>}
           {purchase.phase === "pending" && <p>Đang chờ xác minh giao dịch.</p>}
-          {purchase.hash && <p>Giao dịch <code className="flight-id">{purchase.hash}</code></p>}
-          {purchase.id && <p>Policy #{purchase.id} · {POLICY_STATUS[purchase.status ?? 0]}</p>}
+          {purchase.id && <p><strong>Policy #{purchase.id}</strong> · {POLICY_STATUS[purchase.status ?? 0]}</p>}
+          {purchase.hash && <p className="muted small">Giao dịch <code className="flight-id">{purchase.hash}</code></p>}
           {purchase.status === 1 && <p className="muted small">Liên hệ nhóm hỗ trợ kèm mã policy nếu cần xác minh kết quả chuyến.</p>}
           {purchase.error && <p className="text-error">{purchase.error}</p>}
-          {purchase.hash && purchase.phase !== "failed" && (
+          {(purchase.hash || purchase.id) && purchase.phase !== "failed" && (
             <button className="button button-secondary" onClick={onRefreshPurchase}>Cập nhật trạng thái</button>
           )}
         </div>
       )}
+      {policyLookupError && (
+        <div className="quote-box receipt" role="status">
+          <p className="text-error">Không tra được policy: {policyLookupError}</p>
+          {!purchase?.id && <button className="button button-secondary" onClick={onRefreshPurchase}>Thử tra lại policy</button>}
+        </div>
+      )}
+
+      <details className="policy-terms">
+        <summary>Thông tin giao dịch</summary>
+        <p className="muted small">Mã chuyến <code className="flight-id" title={flight.flightId}>{flight.flightKey}</code></p>
+        {quote?.signature && <p className="muted small">Mô hình <code>{quote.message.modelVersion}</code> · nonce <code>{shortAddress(quote.message.nonce)}</code></p>}
+      </details>
     </section>
   );
 }

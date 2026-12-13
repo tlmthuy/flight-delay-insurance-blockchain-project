@@ -12,6 +12,7 @@
     "test": "node scripts/run-vitest.mjs run"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^5.2.8",
     "ethers": "^6.17.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

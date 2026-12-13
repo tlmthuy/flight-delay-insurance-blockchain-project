@@ -16,7 +16,7 @@ export function WalletBar({ wallet, chainTime, targetChainId, targetChainName }:
         <span className={`dot ${chainTime.source === "chain" ? "dot-ok" : "dot-warn"}`} />
         {chainTime.source === "chain" ? (
           <span>
-            Giờ chain {formatUtc(chainTime.now)} · block #{chainTime.blockNumber}
+            Giờ chain {formatUtc(chainTime.now)} <span className="chain-block">· block #{chainTime.blockNumber}</span>
           </span>
         ) : (
           <span>Chưa kết nối RPC, đang dùng giờ máy {formatUtc(chainTime.now)}</span>

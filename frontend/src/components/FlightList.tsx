@@ -21,8 +21,12 @@ function statusLabel(flight: Flight, now: number): { text: string; tone: "ok" | 
 
 export function FlightList({ flights, selectedId, now, onSelect }: Props) {
   return (
-    <section className="panel">
-      <h2>Chọn chuyến bay</h2>
+    <section className="panel departures" aria-labelledby="departures-heading">
+      <div className="departures-heading">
+        <h2 id="departures-heading">Chọn chuyến bay</h2>
+        <span className="muted small">{flights.length} chuyến</span>
+        <a className="jump-to-quote" href="#quote-heading">Xem báo giá</a>
+      </div>
       <ul className="flight-list">
         {flights.map((flight) => {
           const status = statusLabel(flight, now);
@@ -34,16 +38,16 @@ export function FlightList({ flights, selectedId, now, onSelect }: Props) {
                 aria-pressed={flight.flightKey === selectedId}
               >
                 <div className="flight-card-top">
-                  <strong>
+                  <strong className="flight-number">
                     {flight.carrier} {flight.flightNumber}
                   </strong>
                   <span className={`chip chip-${status.tone}`}>{status.text}</span>
                 </div>
-                <div className="route">
-                  {flight.origin} → {flight.destination}
+                <div className="route" aria-label={`${flight.origin} đến ${flight.destination}`}>
+                  <span>{flight.origin}</span><span className="route-arrow" aria-hidden="true">→</span><span>{flight.destination}</span>
                 </div>
-                <div className="muted small">
-                  Khởi hành {formatAirportTime(flight.scheduledDepartureUtc, flight.originTimeZone)}
+                <div className="flight-departure">
+                  {formatAirportTime(flight.scheduledDepartureUtc, flight.originTimeZone)}
                 </div>
               </button>
             </li>

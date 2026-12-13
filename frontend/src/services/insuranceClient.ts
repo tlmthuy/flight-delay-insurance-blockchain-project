@@ -29,14 +29,26 @@ async function insurance(runner: JsonRpcProvider | JsonRpcSigner = provider): Pr
 
 export const POLICY_STATUS = ["Không tìm thấy policy", "Chờ kết quả chuyến bay", "Đủ điều kiện rút", "Đã nhận bồi thường", "Kết thúc không chi trả"];
 
-export async function readPolicy(policyId: string, buyer: string, flightId: string): Promise<number> {
-  if ((await provider.getNetwork()).chainId !== BigInt(config.chainId)) throw new Error("RPC đang ở sai mạng.");
-  const contract = await insurance();
+async function policyStatus(contract: Contract, policyId: string, buyer: string, flightId: string): Promise<number> {
   const policy = await contract.getPolicy(policyId);
   const status = Number(policy.status);
   if (!status || !POLICY_STATUS[status] || policy.buyer.toLowerCase() !== buyer.toLowerCase()
     || policy.flightId.toLowerCase() !== flightId.toLowerCase()) throw new Error("Không tìm thấy policy phù hợp trên deployment này.");
   return status;
+}
+
+export async function readPolicy(policyId: string, buyer: string, flightId: string): Promise<number> {
+  if ((await provider.getNetwork()).chainId !== BigInt(config.chainId)) throw new Error("RPC đang ở sai mạng.");
+  return policyStatus(await insurance(), policyId, buyer, flightId);
+}
+
+export async function findPolicy(buyer: string, flightId: string): Promise<{ id: string; status: number } | null> {
+  if ((await provider.getNetwork()).chainId !== BigInt(config.chainId)) throw new Error("RPC đang ở sai mạng.");
+  const contract = await insurance();
+  const policyId = await contract.policyIdOf(buyer, flightId);
+  if (policyId === 0n) return null;
+  const id = policyId.toString();
+  return { id, status: await policyStatus(contract, id, buyer, flightId) };
 }
 
 export async function verifyPurchase(receipt: TransactionReceipt, quote: SignedQuote): Promise<{ id: string; status: number }> {

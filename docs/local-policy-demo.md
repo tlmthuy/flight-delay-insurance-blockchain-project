@@ -2,6 +2,13 @@
 
 Chạy từ checkout ANTs. Dùng tài khoản thử nghiệm riêng cho đồ án. Mạng demo có chain ID `31337`, RPC `http://127.0.0.1:8545` và ETH thử nghiệm.
 
+## Phạm vi nhánh và các điểm Nguyên cần rà
+
+- Nhánh `codex/ants-policy-v1-demo` nối báo giá có chữ ký vào DApp, thêm lệnh deploy/demo local và đọc lại policy theo ví/chuyến sau khi reload. Solidity và pipeline `risk/` giữ nguyên so với bản `main` dùng để tách nhánh.
+- Kiểm tra quote từ pipeline `risk/` nạp được vào DApp với đúng chain ID, contract, buyer, flight key, phí theo wei và hạn hiệu lực. Quote trong runbook dùng dữ liệu mẫu. Xác suất hiển thị từ dữ liệu mẫu được gắn nhãn minh họa.
+- Sau khi mua, reload DApp và kết nối lại cùng ví để xác nhận policy vẫn hiện. Đổi ví để kiểm tra policy cũ chỉ hiện cho người mua. Ghi lại bước tái hiện nếu kết quả khác.
+- Khi chạy T1/T2/T7 trên Flights 2015, bàn giao CSV, biểu đồ và lệnh chạy cho người tổng hợp báo cáo. Trạng thái chạy Week 5 và các phép đo blockchain nằm trong [deviations](../results/DEVIATIONS.md) và [manifest](../results/RESULTS_MANIFEST.csv).
+
 ## Dựng chain và cấu hình DApp
 
 Từ gốc repo, cài dependencies theo lockfile và tạo môi trường Python theo [README](../README.md). Mở node riêng:
