@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { isError, type ContractTransactionResponse, type TransactionReceipt } from "ethers";
 import { config } from "./config";
 import { listFlights, requestQuote } from "./services/quoteService";
-import { findPolicy, loadDemoFlights, purchaseError, purchaseReceipt, readPolicy, sendPurchase, verifyPurchase } from "./services/insuranceClient";
+import { findPolicy, hasLocalOracleDemo, loadDemoFlights, purchaseError, purchaseReceipt, readPolicy, sendPurchase, verifyPurchase } from "./services/insuranceClient";
 import { parseSignedQuote, quoteContextError, type SignedQuote } from "./services/signedQuote";
 import { DELAY_THRESHOLD_MINUTES, PAYOUT_WEI, purchaseBlockReason } from "./lib/policyV1";
 import { formatEth } from "./lib/format";
@@ -12,6 +12,7 @@ import { useWallet } from "./web3/useWallet";
 import { WalletBar } from "./components/WalletBar";
 import { FlightList } from "./components/FlightList";
 import { QuotePanel } from "./components/QuotePanel";
+import { OracleDemo } from "./components/OracleDemo";
 
 interface Purchase {
   context: string;
@@ -59,8 +60,9 @@ export default function App() {
   const shownPurchase = purchase?.context === context ? purchase : null;
   const currentLookup = policyLookup?.context === context ? policyLookup : null;
   const restoredPolicy = currentLookup?.policy;
-  const displayPurchase = restoredPolicy && (!shownPurchase || shownPurchase.phase === "failed")
-    ? { phase: "confirmed" as const, ...restoredPolicy }
+  const displayPurchase = restoredPolicy && (!shownPurchase || shownPurchase.phase === "failed" || shownPurchase.phase === "confirmed")
+    ? { phase: "confirmed" as const, ...restoredPolicy,
+      hash: shownPurchase?.phase === "confirmed" ? shownPurchase.hash : undefined }
     : shownPurchase;
   const lookupBuyer = catalogReady && !catalogError && config.contractAddress && wallet.isCorrectChain ? wallet.account : null;
   const lookingUpPolicy = Boolean(lookupBuyer && selectedFlight && !currentLookup);
@@ -250,6 +252,8 @@ export default function App() {
             </dl>
             <p className="muted small">Mỗi ví mua một policy cho mỗi chuyến. Oracle demo gửi kết quả mô phỏng.</p>
           </section>
+          {hasLocalOracleDemo && config.contractAddress && catalogReady && !catalogError && selectedFlight &&
+            <OracleDemo key={context} wallet={wallet} flight={selectedFlight} now={chainTime.now} />}
         </div>
         <QuotePanel
           flight={selectedFlight}
@@ -264,7 +268,7 @@ export default function App() {
             || purchase?.phase === "pending" || displayPurchase?.phase === "confirmed" || lookingUpPolicy)}
           onLoadQuote={loadQuote}
           onBuy={buy}
-          onRefreshPurchase={displayPurchase === shownPurchase && shownPurchase?.hash
+          onRefreshPurchase={!restoredPolicy && shownPurchase?.hash
             ? refreshPurchase : () => setPolicyRefresh((value) => value + 1)}
         />
         </div>

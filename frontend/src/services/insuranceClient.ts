@@ -1,4 +1,4 @@
-import { Contract, JsonRpcProvider, isError, type ContractTransactionResponse, type InterfaceAbi,
+import { Contract, JsonRpcProvider, ZeroAddress, isError, type ContractTransactionResponse, type InterfaceAbi,
   type JsonRpcSigner, type TransactionReceipt } from "ethers";
 import { config } from "../config";
 import type { Flight } from "../types";
@@ -28,6 +28,64 @@ async function insurance(runner: JsonRpcProvider | JsonRpcSigner = provider): Pr
 }
 
 export const POLICY_STATUS = ["Không tìm thấy policy", "Chờ kết quả chuyến bay", "Đủ điều kiện rút", "Đã nhận bồi thường", "Kết thúc không chi trả"];
+export const ACTIVE = 1;
+export const CLAIMABLE = 2;
+export const ARRIVED = 1;
+
+export const hasLocalOracleDemo = config.chainId === 31337 && /^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(config.rpcUrl);
+
+async function connectedContract(signer: JsonRpcSigner, account: string) {
+  if (await signer.getAddress() !== account
+    || (await signer.provider.getNetwork()).chainId !== BigInt(config.chainId)
+    || (await provider.getNetwork()).chainId !== BigInt(config.chainId)) {
+    throw new Error("Tài khoản hoặc mạng đã thay đổi. Kiểm tra lại MetaMask.");
+  }
+  return insurance(signer);
+}
+
+export async function sendWithdrawal(signer: JsonRpcSigner, account: string, policyId: string, flightId: string) {
+  const contract = await connectedContract(signer, account);
+  if (await policyStatus(contract, policyId, account, flightId) !== CLAIMABLE) {
+    throw new Error("Policy chưa đủ điều kiện rút hoặc đã được chi trả.");
+  }
+  return contract.withdrawPayout(policyId) as Promise<ContractTransactionResponse>;
+}
+
+export async function readOraclePolicy(account: string, policyId: string, flightId: string) {
+  if (!hasLocalOracleDemo || (await provider.getNetwork()).chainId !== 31337n) throw new Error("Màn oracle dùng mạng Hardhat local.");
+  const contract = await insurance();
+  if (!await contract.oracles(account)) throw new Error("Hãy chọn tài khoản oracle được cấp quyền trong MetaMask.");
+  const policy = await contract.getPolicy(policyId);
+  if (policy.buyer === ZeroAddress || policy.flightId.toLowerCase() !== flightId.toLowerCase()) {
+    throw new Error("Mã policy không thuộc chuyến đang chọn.");
+  }
+  const flight = await contract.getFlight(flightId);
+  return { status: Number(policy.status), resultKind: Number(flight.resultKind),
+    delay: Number(flight.arrivalDelayMinutes), departure: Number(flight.scheduledDepartureUtc) };
+}
+
+export async function sendOracleAction(
+  signer: JsonRpcSigner, account: string, policyId: string, flightId: string, action: "record" | "settle", delay: number,
+) {
+  const contract = await connectedContract(signer, account);
+  const state = await readOraclePolicy(account, policyId, flightId);
+  if (state.status !== ACTIVE) throw new Error("Policy đã được xử lý.");
+  if (action === "settle") {
+    if (!state.resultKind) throw new Error("Hãy ghi kết quả chuyến bay trước.");
+    return contract.settlePolicy(policyId) as Promise<ContractTransactionResponse>;
+  }
+  if (state.resultKind) throw new Error("Chuyến đã có kết quả cuối cùng.");
+  if (!Number.isInteger(delay) || delay < 0 || delay > 2 ** 31 - 1) throw new Error("Nhập số phút trễ hợp lệ.");
+
+  const block = await provider.getBlock("latest");
+  if (!block) throw new Error("Không đọc được giờ chain local.");
+  if (block.timestamp < state.departure) {
+    const pending = await provider.send("eth_getBlockByNumber", ["pending", false]);
+    if (Number(pending?.timestamp) < state.departure) await provider.send("evm_setNextBlockTimestamp", [state.departure]);
+    await provider.send("evm_mine", []);
+  }
+  return contract.recordResult(flightId, ARRIVED, delay) as Promise<ContractTransactionResponse>;
+}
 
 async function policyStatus(contract: Contract, policyId: string, buyer: string, flightId: string): Promise<number> {
   const policy = await contract.getPolicy(policyId);
@@ -99,6 +157,9 @@ export async function sendPurchase(signer: JsonRpcSigner, flight: Flight, quote:
 
 export function purchaseError(error: unknown): string {
   if (isError(error, "ACTION_REJECTED")) return "Bạn đã từ chối giao dịch trong MetaMask.";
+  if ((error as { error?: { code?: number } } | null)?.error?.code === 4100) {
+    return "MetaMask chưa cấp quyền cho ví này. Ngắt kết nối trang ANTs trong MetaMask rồi kết nối lại.";
+  }
   if (isError(error, "CALL_EXCEPTION")) {
     const reason = error.revert?.name ?? error.reason;
     if (reason) return `Contract từ chối giao dịch: ${reason}.`;

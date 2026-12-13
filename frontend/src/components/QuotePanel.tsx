@@ -4,6 +4,7 @@ import { purchaseBlockReason, purchaseDeadline } from "../lib/policyV1";
 import { purchaseBlockers } from "../lib/purchaseGate";
 import { POLICY_STATUS } from "../services/insuranceClient";
 import type { WalletState } from "../web3/useWallet";
+import { PolicyWithdrawal } from "./PolicyWithdrawal";
 
 interface Props {
   flight: Flight | null;
@@ -150,6 +151,10 @@ export function QuotePanel({ flight, quote, quoteError, now, wallet, contractAdd
           {purchase.hash && <p className="muted small">Giao dịch <code className="flight-id">{purchase.hash}</code></p>}
           {purchase.status === 1 && <p className="muted small">Liên hệ nhóm hỗ trợ kèm mã policy nếu cần xác minh kết quả chuyến.</p>}
           {purchase.error && <p className="text-error">{purchase.error}</p>}
+          {purchase.id && purchase.phase === "confirmed" && (
+            <PolicyWithdrawal key={`${wallet.account}:${flight.flightId}:${purchase.id}`} wallet={wallet} id={purchase.id}
+              status={purchase.status} flightId={flight.flightId} onConfirmed={onRefreshPurchase} />
+          )}
           {(purchase.hash || purchase.id) && purchase.phase !== "failed" && (
             <button className="button button-secondary" onClick={onRefreshPurchase}>Cập nhật trạng thái</button>
           )}

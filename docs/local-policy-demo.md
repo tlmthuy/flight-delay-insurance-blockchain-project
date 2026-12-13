@@ -44,7 +44,14 @@ npm.cmd --prefix frontend run dev
 
 Mở `http://localhost:5173`, kết nối MetaMask bằng tài khoản buyer trên mạng `31337`, chọn chuyến khớp quote và bấm **Nạp báo giá đã ký**. Bấm **Mua bảo hiểm** và xác nhận trong MetaMask. Lưu hash và policy ID hiển thị ứng với receipt thành công. Khi quote hết hạn, chạy lại CLI và nạp file mới trên cùng màn hình.
 
-## Oracle, settle và rút
+## Oracle và rút trên DApp
+
+1. Giữ nguyên node và địa chỉ contract. Sau khi mua, ghi lại **mã policy** và giữ chuyến đó được chọn. Trong terminal chạy Hardhat, lấy khóa thử nghiệm của **tài khoản #2** (oracle), nhập vào MetaMask và cấp quyền kết nối cho tài khoản đó với DApp trên Local EVM. Dùng tài khoản #3 cho bước mua và rút.
+2. Mở **Oracle demo · Hardhat local**, nhập mã policy và bấm **Kiểm tra policy**. Giữ **120** phút, bấm **Ghi kết quả đến trễ** và xác nhận với ví oracle. Nếu cần, DApp tua giờ của Hardhat local tới lúc khởi hành trước khi hỏi chữ ký. Việc này có thể làm hết hạn mua các chuyến khác trên cùng node.
+3. Bấm **Xử lý Policy #…**, xác nhận trong MetaMask và kiểm tra trạng thái **Đủ điều kiện rút**. Nếu nhập độ trễ dưới 120 phút, Policy V1 kết thúc không chi trả.
+4. Chuyển MetaMask về ví mua, kiểm tra địa chỉ trên DApp, rồi bấm **Rút 0.01 ETH** dưới policy và xác nhận. DApp hiển thị **Đã nhận bồi thường** và mã giao dịch rút khi xác nhận thành công.
+
+## Oracle, settle và rút qua terminal
 
 Trong terminal ở `blockchain/`, thay `1` bằng policy ID đã mua. Giữ nguyên node và địa chỉ contract. Sau bước `settle`, bấm **Cập nhật trạng thái** trên DApp để quan sát `Claimable`. Sau bước `withdraw`, cập nhật lại để xem `Paid`.
 
