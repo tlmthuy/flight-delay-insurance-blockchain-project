@@ -75,19 +75,9 @@ npm --prefix blockchain run benchmark:gas
 ```
 Outputs written to `results/raw/T5-01_gas.csv`, `results/raw/T3_T4_tests.csv`, and `results/raw/T6-01_e2e.csv`.
 
-### 4.2 Local Chain Deployment (Anvil or Hardhat Node — No Private Keys Committed)
-Start a local EVM node on `127.0.0.1:8545` (`chainId = 31337`):
-```powershell
-npx --prefix blockchain hardhat node
-# In a second terminal:
-npm --prefix blockchain run deploy:local
-```
-For **Sepolia testnet deployment** (when an RPC URL and funded test wallet are supplied via local ignored `.env` — never committed to Git):
-```powershell
-# Copy .env.example to .env locally and set SEPOLIA_RPC_URL + DEPLOYER_PRIVATE_KEY
-# Configure the sepolia network block in blockchain/hardhat.config.js before running:
-npx --prefix blockchain hardhat run scripts/deploy.js --network sepolia
-```
+### 4.2 Policy V1 local demo
+
+Follow the [Hardhat runbook](docs/local-policy-demo.md) to start chain `31337`, deploy, sign a demo quote, buy with MetaMask and withdraw from the buying account. The deployment and payout scripts operate on the local demonstration chain.
 
 ### 4.3 Frontend DApp Tests & Build
 ```powershell

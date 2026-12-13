@@ -8,7 +8,7 @@ Quốc Anh phụ trách module này. Đọc [Policy V1](../docs/insurance-policy
 | --- | --- |
 | QA02 — chọn chuyến, xem báo giá | Có giao diện trên **fixture mẫu** (`src/fixtures/flights.json`): giờ địa phương tại sân bay và UTC, hạn mua, hạn báo giá 15 phút, phí/payout bằng wei, điều kiện Policy V1. |
 | QA03 — ví và local chain | Kết nối ví EIP-1193 (MetaMask), theo dõi đổi tài khoản/mạng, báo sai mạng, đề nghị chuyển hoặc thêm mạng local. |
-| QA04 — mua policy | **Chưa có.** Nút mua bị khóa và hiện lý do cho tới khi có địa chỉ contract, ABI (TH05) và báo giá có chữ ký (NG07). |
+| QA04 — mua policy | Nạp JSON đã ký, mua bằng MetaMask, đối chiếu receipt và `PolicyPurchased`, hiện mã policy và đọc lại trạng thái từ chain. |
 
 Fixture hiện tại là **dữ liệu mẫu để dựng giao diện**: lịch bay, ngày bay và xác suất là số minh họa, không lấy từ Kaggle 2015 hay từ mô hình. Ngày bay đặt ở tương lai để kiểm tra hạn mua. Báo giá mẫu chưa được ký. Khi Nguyên bàn giao fixture chung (NG01) và dịch vụ báo giá, thay phần đọc fixture trong `src/services/quoteService.ts` và giữ nguyên kiểu `Quote` trong `src/types.ts`.
 
@@ -96,4 +96,4 @@ Contract so hạn mua và hạn báo giá với `block.timestamp`, có thể ch�
 ## Việc tiếp theo
 
 - QA01: chốt với Nguyên và Thùy bản đề xuất [shared/integration-v1.md](../shared/integration-v1.md). Kiểu dữ liệu trong `src/types.ts` và fixture mẫu đã theo bản này (`flightKey`, `flightId = keccak256(flightKey)`, quote dạng EIP-712). Khi bản đề xuất đổi, cập nhật cả hai và chạy lại `npm test`.
-- QA04: nối `getSigner()` trong `src/web3/useWallet.ts` với hàm mua của contract, gửi đúng `premiumWei`, chỉ báo đã mua khi receipt thành công.
+- Demo mua và chi trả dùng [runbook Hardhat local](../docs/local-policy-demo.md) với catalog, ABI và quote vừa tạo từ deployment. Quote mẫu `sample-fixture` dùng xác suất minh họa.

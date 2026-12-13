@@ -13,7 +13,7 @@ import {
   quoteExpiry,
 } from "../lib/policyV1";
 
-type FixtureFlight = Flight & { probability: string };
+export type FixtureFlight = Flight & { probability: string };
 
 const flights = fixture.flights as FixtureFlight[];
 
@@ -21,7 +21,7 @@ export const QUOTE_DOMAIN_NAME = "ANTsFlightInsurance";
 export const QUOTE_DOMAIN_VERSION = "1";
 export const SAMPLE_MODEL_VERSION = "sample-fixture";
 
-export function listFlights(): Flight[] {
+export function listFlights(): FixtureFlight[] {
   return flights;
 }
 
@@ -34,8 +34,8 @@ export interface QuoteRequest {
   now: number;
 }
 
-export async function requestQuote(req: QuoteRequest): Promise<Quote> {
-  const flight = flights.find((f) => f.flightKey === req.flightKey);
+export async function requestQuote(req: QuoteRequest, catalog = flights): Promise<Quote> {
+  const flight = catalog.find((f) => f.flightKey === req.flightKey);
   if (!flight) throw new Error(`Unknown flight ${req.flightKey}`);
 
   return {

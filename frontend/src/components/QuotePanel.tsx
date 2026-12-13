@@ -2,22 +2,27 @@ import type { Flight, Quote } from "../types";
 import { formatAirportTime, formatDuration, formatEth, formatUtc, shortAddress } from "../lib/format";
 import { DELAY_THRESHOLD_MINUTES, purchaseBlockReason, purchaseDeadline } from "../lib/policyV1";
 import { purchaseBlockers } from "../lib/purchaseGate";
+import { POLICY_STATUS } from "../services/insuranceClient";
 import type { WalletState } from "../web3/useWallet";
 
 interface Props {
   flight: Flight | null;
   quote: Quote | null;
   quoteError: string | null;
-  loading: boolean;
   now: number;
   wallet: WalletState;
   contractAddress: string | null;
-  onRefreshQuote(): void;
+  purchase: { phase: "signing" | "pending" | "confirmed" | "failed"; hash?: string; id?: string; status?: number; error?: string } | null;
+  purchaseBlocked: boolean;
+  onLoadQuote(file: File): void;
+  onBuy(): void;
+  onRefreshPurchase(): void;
 }
 
 const QUOTE_WARNING_SECONDS = 60;
 
-export function QuotePanel({ flight, quote, quoteError, loading, now, wallet, contractAddress, onRefreshQuote }: Props) {
+export function QuotePanel({ flight, quote, quoteError, now, wallet, contractAddress, purchase, purchaseBlocked,
+  onLoadQuote, onBuy, onRefreshPurchase }: Props) {
   if (!flight) {
     return (
       <section className="panel">
@@ -92,9 +97,16 @@ ${flight.flightId}`}>
 
       {canQuote && (
         <div className="quote-box">
-          {loading && <p className="muted">Đang lấy báo giá…</p>}
           {quoteError && <p className="text-error">{quoteError}</p>}
-          {quote && !loading && (
+          <label>
+            Nạp báo giá đã ký{" "}
+            <input type="file" accept=".json,application/json" onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              if (file) onLoadQuote(file);
+              event.currentTarget.value = "";
+            }} />
+          </label>
+          {quote && (
             <>
               <div className="quote-numbers">
                 <div>
@@ -119,12 +131,10 @@ ${flight.flightId}`}>
                   quả mô hình.
                 </p>
               )}
+              {quote.signature && quote.message.modelVersion === "sample-fixture" && (
+                <p className="muted small">Báo giá demo đã ký từ dữ liệu mẫu.</p>
+              )}
             </>
-          )}
-          {quote && quoteLeft <= 0 && (
-            <button className="button button-secondary" onClick={onRefreshQuote}>
-              Lấy báo giá mới
-            </button>
           )}
         </div>
       )}
@@ -146,7 +156,7 @@ ${flight.flightId}`}>
       </ul>
 
       <div className="buy-row">
-        <button className="button" disabled={blockers.length > 0} title="Luồng mua được nối ở QA04">
+        <button className="button" disabled={purchaseBlocked || blockers.length > 0} onClick={onBuy}>
           Mua bảo hiểm
         </button>
         {blockers.length > 0 && (
@@ -157,6 +167,19 @@ ${flight.flightId}`}>
           </ul>
         )}
       </div>
+      {purchase && (
+        <div className="quote-box" aria-live="polite">
+          {purchase.phase === "signing" && <p>Đang chờ xác nhận trong MetaMask.</p>}
+          {purchase.phase === "pending" && <p>Đang chờ xác minh giao dịch.</p>}
+          {purchase.hash && <p>Giao dịch <code className="flight-id">{purchase.hash}</code></p>}
+          {purchase.id && <p>Policy #{purchase.id} · {POLICY_STATUS[purchase.status ?? 0]}</p>}
+          {purchase.status === 1 && <p className="muted small">Liên hệ nhóm hỗ trợ kèm mã policy nếu cần xác minh kết quả chuyến.</p>}
+          {purchase.error && <p className="text-error">{purchase.error}</p>}
+          {purchase.hash && purchase.phase !== "failed" && (
+            <button className="button button-secondary" onClick={onRefreshPurchase}>Cập nhật trạng thái</button>
+          )}
+        </div>
+      )}
     </section>
   );
 }

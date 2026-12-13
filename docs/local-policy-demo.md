@@ -1,0 +1,57 @@
+# Demo Policy V1 trên Hardhat local
+
+Chạy từ checkout ANTs. Dùng tài khoản thử nghiệm riêng cho đồ án. Mạng demo có chain ID `31337`, RPC `http://127.0.0.1:8545` và ETH thử nghiệm.
+
+## Dựng chain và cấu hình DApp
+
+Từ gốc repo, cài dependencies theo lockfile và tạo môi trường Python theo [README](../README.md). Mở node riêng:
+
+```powershell
+npm.cmd --prefix blockchain ci
+npm.cmd --prefix frontend ci
+Set-Location blockchain
+npx.cmd hardhat node --hostname 127.0.0.1 --port 8545
+```
+
+Mở terminal khác ở gốc repo:
+
+```powershell
+npm.cmd --prefix blockchain run deploy:local
+$deployment = Get-Content shared/deployments/local.json -Raw | ConvertFrom-Json
+$catalog = Get-Content frontend/public/demo-flights.json -Raw | ConvertFrom-Json
+$catalog.flights | Select-Object flightKey, scheduledDepartureUtc
+@('VITE_CHAIN_ID=31337', 'VITE_RPC_URL=http://127.0.0.1:8545', "VITE_CONTRACT_ADDRESS=$($deployment.contractAddress)") |
+  Set-Content -Encoding ascii frontend/.env.local
+```
+
+Deploy cấp vốn thử nghiệm, đăng ký chuyến và xuất ABI và danh mục vào `frontend/public/`. DApp lấy ABI và danh mục từ deployment này. Nếu fixture hết hạn, deploy tạo lịch demo còn mở bán. Các file sinh tự động nằm ngoài Git.
+
+## Ký báo giá và mua bằng MetaMask
+
+Quote signer là **tài khoản Hardhat #1**. Buyer là **tài khoản Hardhat #3**, đối chiếu địa chỉ `buyer` từ metadata. Dùng khóa thử nghiệm của signer khi CLI yêu cầu. CLI ký dữ liệu mẫu với Policy V1, `λ = 0` và hạn tối đa 15 phút.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.sign_demo_quote --buyer $deployment.buyer --flight-key $catalog.flights[0].flightKey --output outputs/demo/quote.json
+npm.cmd --prefix frontend run dev
+```
+
+Mở `http://localhost:5173`, kết nối MetaMask bằng tài khoản buyer trên mạng `31337`, chọn chuyến khớp quote và bấm **Nạp báo giá đã ký**. Bấm **Mua bảo hiểm** và xác nhận trong MetaMask. Lưu hash và policy ID hiển thị ứng với receipt thành công. Khi quote hết hạn, chạy lại CLI và nạp file mới trên cùng màn hình.
+
+## Oracle, settle và rút
+
+Trong terminal ở `blockchain/`, thay `1` bằng policy ID đã mua. Giữ nguyên node và địa chỉ contract. Sau bước `settle`, bấm **Cập nhật trạng thái** trên DApp để quan sát `Claimable`. Sau bước `withdraw`, cập nhật lại để xem `Paid`.
+
+```powershell
+$env:ANTS_DEMO_POLICY_ID = '1'
+$env:ANTS_DEMO_DELAY_MINUTES = '120'
+$env:ANTS_DEMO_STEP = 'record'
+npx.cmd hardhat run scripts/demo_policy.js --network localhost
+$env:ANTS_DEMO_STEP = 'settle'
+npx.cmd hardhat run scripts/demo_policy.js --network localhost
+$env:ANTS_DEMO_STEP = 'withdraw'
+npx.cmd hardhat run scripts/demo_policy.js --network localhost
+```
+
+Script `record` tua block tới giờ khởi hành khi cần rồi dùng oracle được cấp quyền. Script `withdraw` tìm đúng buyer trong các tài khoản local và kiểm tra `PayoutWithdrawn` là `10^16` wei. Với ca 119 phút, dùng chuyến và policy khác, chạy `record` với `119`, rồi `settle` và kiểm tra `Closed`.
+
+Kiểm tra `PurchaseClosed` và `NotOracle` bằng `npm.cmd --prefix blockchain test` từ gốc repo. Suite chạy trên chain Hardhat in-process, không thay trạng thái lượt quay. Khi reset node, deploy lại, cập nhật địa chỉ DApp nếu cần và ký lại quote trước khi mua.

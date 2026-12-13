@@ -12,7 +12,7 @@ export interface PurchaseGateInput {
 const TIME_MESSAGES: Record<PurchaseBlock, string> = {
   "flight-finalized": "Chuyến đã có kết quả cuối cùng nên ngừng bán.",
   "deadline-passed": "Đã qua hạn mua (phải mua sớm hơn 24 giờ trước giờ khởi hành).",
-  "quote-expired": "Báo giá đã hết hạn. Lấy báo giá mới để tiếp tục.",
+  "quote-expired": "Báo giá đã hết hạn. Nạp file đã ký mới để tiếp tục.",
 };
 
 /** All reasons the Buy button is disabled, in the order the user should fix them. */
@@ -24,6 +24,6 @@ export function purchaseBlockers(input: PurchaseGateInput): string[] {
   else if (input.quoteBuyer?.toLowerCase() !== input.account.toLowerCase())
     reasons.push("Báo giá chưa phát hành cho ví đang kết nối.");
   if (!input.contractAddress) reasons.push("Chưa có địa chỉ contract (chờ blockchain/ bàn giao).");
-  if (!input.quoteSigned) reasons.push("Báo giá mẫu chưa được ký (chờ dịch vụ báo giá từ risk/).");
+  if (!input.quoteSigned) reasons.push("Nạp file báo giá đã ký để mua bảo hiểm.");
   return reasons;
 }

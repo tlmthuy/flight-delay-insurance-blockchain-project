@@ -24,6 +24,10 @@ coverage/
 /blockchain/artifacts/
 /blockchain/typechain-types/
 /blockchain/.hh_appdata/
+/frontend/public/FlightInsurance.json
+/frontend/public/demo-flights.json
+/shared/deployments/local.json
+/shared/abi/FlightInsurance.json
 
 # Local data, model outputs and benchmark logs
 /risk/data/raw/
