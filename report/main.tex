@@ -1,0 +1,277 @@
+% Edit in Overleaf with pdfLaTeX. Search for \pending to resolve review items.
+\documentclass[runningheads]{llncs}
+\usepackage{graphicx,booktabs,amsmath,xcolor}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\definecolor{review}{HTML}{AD1227}
+\newcommand{\pending}[1]{\par\smallskip\noindent{\color{review}\sffamily\small\textbf{[PENDING]} #1}\par\smallskip}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\title{Blockchain-Based Parametric Flight Delay Insurance Supported by Historical Aviation Data Analysis}
+\titlerunning{Parametric Flight Delay Insurance}
+\author{Pham Quoc Anh \and Truong Manh Nguyen \and Tran Le Minh Thuy}
+\authorrunning{ANTs, IS355, Q4H648}
+\institute{Faculty of Information Systems, University of Information Technology,\\
+Vietnam National University Ho Chi Minh City, Vietnam\\
+IS355.R11.CTTT.1, Group Q4H648 (ANTs), Track A, Research Level 4\\
+Student IDs 20521077, 23521065 and 23521560, respectively}
+\maketitle
+\begin{abstract}
+We evaluate whether a flight insurance contract can enforce a fixed benefit and whether the premium reflects the risk of paying that benefit. Our prototype binds a signed quote to a buyer and reserves 0.01 test ETH for cancellation or an arrival delay of at least 120 minutes. We mapped numeric airport identifiers for all 486,165 October records before splitting 5,819,079 flights by time. On the fourth quarter of 2015, a smoothed carrier rate achieved a lower mean Brier score than logistic regression (0.027420 versus 0.028326). Airport graph features reduced the latter score by 0.000065. The full-training logistic model overestimated average risk, explaining why the historical pool accumulated a surplus even without a loading. On a local Ethereum Virtual Machine, all 29 functional and security vectors passed. One authorized oracle can still finalize an incorrect result. These findings separate correct execution from reliable pricing and truthful reporting.
+\keywords{Parametric insurance \and Ethereum \and Calibration \and Airport networks}
+\end{abstract}
+
+\section{Introduction}
+Consider two passengers whose flights arrive 119 and 120 minutes late. Both may miss a connection. Under Policy V1 only the second receives a delay benefit. This sharp boundary makes the rule easy to audit and creates basis risk for the first passenger. A cancellation also qualifies, while a diversion without cancellation does not. The policy never estimates the passenger's actual loss.
+
+The buyer needs to know the price before departure, whether funds are available, and which observation will release them. A public state transition can expose the quoted terms, the reserve and the payment event. It cannot observe an aircraft. Our prototype therefore separates the off-chain price, the reported outcome and the contract that enforces the rule.
+
+We ask three questions. How accurately can a carrier baseline and a schedule-based model estimate eligibility, and do airport network features help? How do these estimates and a safety loading affect a historical pool? Finally, can the local contract enforce purchase and payment restrictions at a measurable execution cost? We restrict the evidence to US flights in 2015 and a local Hardhat deployment. No real funds or passenger identities enter the experiments.
+
+\section{Foundations and related work}
+\subsection{Parametric cover and pooled funds}
+In a parametric contract, observable events determine eligibility. Goffard and Loisel study collaborative insurance in which surplus providers lock capital and receive tokens \cite{pool}. Our smaller experiment treats the pool as a prefunded balance. A buyer pays once and the contract reserves the entire benefit. A funder can contribute test ETH, while the owner may withdraw only surplus. We model neither investment returns nor a market for capital.
+
+AXA Fizzy and Etherisc FlightDelay illustrate the application of event-based cover to travel. We use these examples to motivate automatic settlement. We have no comparable observations of their pricing errors or operating costs. Table~\ref{tab:related} instead distinguishes the mechanisms covered by the academic studies and the measurements reported here.
+
+\begin{table}[ht]
+\caption{Scope of the comparison. A dash marks a question outside the cited work's role in this study.}\label{tab:related}
+\centering\footnotesize
+\begin{tabular}{@{}p{2.25cm}p{3.0cm}p{2.95cm}p{3.1cm}@{}}
+\toprule
+Study & Trigger or input & Pricing and capital & Relevance and limit\\\midrule
+Goffard and Loisel \cite{pool} & Contractual event reported to Ethereum & Providers lock capital for cover & Pool design. We omit provider tokens.\\
+Eskandari et al. \cite{oracle} & External observations and oracle reports & --- & Source and transport risks persist after signing.\\
+Li and Jing \cite{air} & Flight delays and their propagation & --- & Network effects motivate features. Our target also counts cancellation.\\
+ANTs & Authorized result for one registered flight & Estimated eligibility and full reservation & A local oracle and one historical year limit external validity.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Trust and probability estimation}
+An oracle converts an external observation into a message that a contract can act on. Eskandari et al.\ distinguish risks along that path \cite{oracle}. A wallet signature can establish who submitted a result. An authorized reporter can still send false data. We test both unauthorized reporting and the consequences of a compromised authorized key.
+
+Network effects in flight delays \cite{air} motivate directed airport features. We estimate the probability of a qualifying event at purchase time. A classifier can rank delayed flights well and still systematically overcharge. For outcomes $y_i$ and forecasts $p_i$, we therefore evaluate the Brier score \cite{brier} and expected calibration error (ECE) \cite{guo}:
+\begin{align}
+ BS &= n^{-1}\sum_i(p_i-y_i)^2, \qquad \Delta BS=BS_{\rm reference}-BS_{\rm model},\\
+ ECE &= \sum_{b:n_b>0}(n_b/n)\left|\bar p_b-\bar y_b\right|.
+\end{align}
+Each of ten equal-width bins contains $n_b$ predictions. Positive $\Delta BS$ indicates improvement. Large bins can hide differences among rare events, so we also compare average predicted and observed rates. We report average precision (AP) as a secondary measure of ranking.
+
+\section{Problem analysis}
+\subsection{Actors and business rules}
+The owner registers a schedule and authorizes the quote signer and oracle. The passenger requests a quote, reviews the exact premium and signs a purchase transaction. The signer commits to a price. The oracle later reports the outcome. Any caller may settle an active policy after a final result, but only the recorded buyer may withdraw the benefit.
+
+A sale requires a transaction strictly before scheduled departure minus 86,400 seconds. Equality fails. This rule reduces last-minute selection, although information about disruption can appear earlier. Each buyer address may insure a flight once. Multiple addresses remain possible. The quote expires at the earlier of the purchase cutoff and 900 seconds after issuance.
+
+\begin{table}[ht]
+\caption{Inputs, outputs and observable evidence for one policy.}
+\centering\small
+\begin{tabular}{@{}p{2cm}p{4.65cm}p{4.9cm}@{}}
+\toprule
+Use case & Inputs & Output and evidence\\\midrule
+Register & Carrier, flight number, airports, local date and UTC times & Flight ID and registered schedule\\
+Quote & Buyer address, schedule, features, model and loading & Signed terms in wei, expiry, nonce and display information\\
+Purchase & Signed quote, signature and exact payment & Policy ID, transaction hash, buyer, reserved benefit and Active status\\
+Report & Flight ID, result kind and arrival delay in minutes & Final flight record and event\\
+Settle & Policy ID and final flight record & Claimable or Closed and amount owed\\
+Withdraw & Buyer transaction with policy ID & Paid status, transaction receipt and transferred benefit\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Exceptional paths and acceptance criteria}
+An expired quote requires a new signature. A mismatched account or deployment requires a quote for the current context. If the RPC endpoint fails, the interface must distinguish an unknown receipt from a failed purchase. A user can query the policy by flight and wallet before retrying. Insufficient surplus prevents a new sale. Missing flight data keeps the existing policy active and its reserve locked. Policy V1 has no automatic timeout refund.
+
+We require that the payment equal the signed premium, that the same claim cannot drain the pool twice and that observed results can be reproduced from versioned inputs. Gas units measure execution cost. Local replay time includes the integration path and cannot estimate public confirmation latency.
+
+\section{System design}
+\subsection{Data paths and trust boundaries}
+\begin{figure}[ht]
+\centering\small
+\begin{tabular}{@{}rcl@{}}
+Historical flights & $\longrightarrow$ & Audit, train-only features and model\\
+Schedule and buyer & $\longrightarrow$ & Model probability and signed quote\\
+Signed quote & $\longrightarrow$ & React DApp and buyer's MetaMask wallet\\
+Wallet transaction & $\longrightarrow$ & EVM contract checks terms and reserves funds\\
+Authorized mock oracle & $\longrightarrow$ & EVM flight result and policy settlement\\
+Buyer withdrawal & $\longrightarrow$ & Transfer, receipt and Paid state\\
+\end{tabular}
+\caption{Three distinct inputs enter the system. History informs pricing, the buyer authorizes a transaction, and the oracle supplies the outcome.}
+\end{figure}
+
+The canonical key combines the carrier, a four-digit flight number, origin, destination and local departure date. The contract uses its Keccak-256 hash. UTC seconds encode the scheduled times. One flight record serves multiple policies. A buyer and flight index recovers the policy ID after a reload, while a nonce registry prevents reuse of signed messages.
+
+The EIP-712 domain binds the chain and verifying contract \cite{eip}. The message covers the buyer, flight ID, departure, premium, payout, delay threshold, purchase deadline, issuance, expiry, nonce and policy and model versions. The buyer authorizes the purchase separately. The displayed probability and loading remain outside the signature. A modified display could mislead the buyer even when the signed premium is intact. A production interface should recompute the amount from authenticated inputs.
+
+\subsection{Reserve accounting and lifecycle}
+Let $C$ be contract balance, $R$ active reserves, $O$ unpaid credits and $B=10^{16}$ wei the fixed benefit. Available surplus is $C-R-O$. A purchase with premium $\pi$ must satisfy $C+\pi\geq R+O+B$. Table~\ref{tab:life} gives the effect of each transition. The buyer pays network gas separately.
+\begin{table}[ht]
+\caption{State transitions and changes in accounting balances.}\label{tab:life}
+\centering\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Condition & Transition & $\Delta C$ & $\Delta R$ & $\Delta O$\\\midrule
+Accepted purchase & None $\to$ Active & $+\pi$ & $+B$ & 0\\
+No final report & Active $\to$ Active & 0 & 0 & 0\\
+Eligible result & Active $\to$ Claimable & 0 & $-B$ & $+B$\\
+Ineligible result & Active $\to$ Closed & 0 & $-B$ & 0\\
+Buyer withdraws & Claimable $\to$ Paid & $-B$ & 0 & $-B$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Settlement converts the reserve into a credit or releases it. A failed transfer reverts the withdrawal, leaving the credit available. Separating settlement from withdrawal lets other policies settle even when one recipient cannot receive ETH.
+
+\section{Implementation}
+\subsection{Contract and Web3 client}
+We compiled Solidity 0.8.28 for Cancun with Hardhat 2 and used OpenZeppelin Contracts 5 \cite{oz}. The deployment script targets localhost on chain 31337. It assigns separate deployer, signer, oracle and buyer accounts, funds the demo with 0.5 test ETH and registers four sample flights. It exports the ABI, contract address and flight catalog. These generated files must come from the same deployment. The historical pool study uses a separate 5 ETH initial balance.
+
+\begin{table}[ht]
+\caption{Main calls of \code{ANTsFlightInsurance}. The contract checks each condition even when the DApp has already checked it.}
+\centering\footnotesize
+\begin{tabular}{@{}llp{3.75cm}l@{}}
+\toprule
+Call & Caller & Main check & Event\\\midrule
+\code{fund} & Anyone & Positive deposit & PoolFunded\\
+\code{registerFlight} & Owner & Unique ID, valid schedule & FlightRegistered\\
+\code{buyPolicy} & Buyer & Signature, time, value, nonce, capacity & PolicyPurchased\\
+\code{recordResult} & Oracle & Registered flight and valid first report & FlightResultRecorded\\
+\code{settlePolicy} & Anyone & Active and final & PolicySettled\\
+\code{withdrawPayout} & Buyer & Claimable and owned & PayoutWithdrawn\\
+\code{withdrawSurplus} & Owner & Within free balance & SurplusWithdrawn\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The React and TypeScript client uses ethers to read the local RPC and request a wallet signature. It checks the deployment, buyer, chosen flight and expiry before sending the transaction. It matches the purchase event against the quote, including the nonce and amount. Changing accounts triggers a fresh lookup. The client displays the premium and status. Offline scripts produce the evaluation charts. The local demonstration uses scripts for reporting, settlement and buyer withdrawal.
+
+\subsection{Data preparation}
+We obtained 5,819,079 US flights with 31 columns from the 2015 DOT dataset \cite{data}. The 592,406,591-byte file was read in chunks of 100,000 rows. In October, both airport columns contained five-digit identifiers. We derived 307 unique mappings from the October BTS origin and destination pairs \cite{bts}. This resolved both endpoints of all 486,165 affected rows before splitting. We used only identifier pairs from this lookup. No outcome field entered the mapping.
+
+The target equals one for cancellation or a non-diverted arrival at least 120 minutes late. There were 89,884 cancellations and 15,187 non-cancelled diversions. We assigned the latter zero and found no missing arrival delay among the remaining flights. All rows received labels, including 206,140 positive cases.
+
+\begin{table}[ht]
+\caption{Time split and observed benefit frequency. We fixed the test period before fitting the models.}
+\centering\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Role & 2015 months & Flights & Eligible & Rate\\\midrule
+Training & January--August & 3,920,766 & 158,341 & 4.039\%\\
+Validation & September & 464,946 & 7,510 & 1.615\%\\
+Test & October--December & 1,433,367 & 40,289 & 2.811\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Estimators and pricing}
+M0 estimates a smoothed rate for carrier $c$ with $k_c$ eligible outcomes in $n_c$ flights. With global training rate $\bar y$, the estimate is $(k_c+100\bar y)/(n_c+100)$. We also evaluated smoothing weights 10 and 1,000. M1 uses logistic regression with month, day of month, weekday, carrier, both airports, scheduled departure hour, scheduled duration and distance. The pipeline blocks 18 post-outcome fields, including actual departure delay, taxi time and delay causes. It fits categorical encodings, median imputation and scaling on training rows only. Unknown months in validation and test receive no active month indicator.
+
+For each of five seeds (17, 29, 43, 71 and 101) we drew a stratified 80\% training sample shared across methods. September Brier score selected $C$ from $\{0.1,1,10\}$ for each logistic specification. The airport graph uses flight counts as directed edge weights. Each seed rebuilds its own training graph and appends PageRank at both endpoints, origin weighted out-degree and destination weighted in-degree. A separate model removes airport identifiers. The complete training graph has 322 nodes and 4,605 edges.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.455\linewidth]{Fig_Q4_train_routes.pdf}\hfill
+\includegraphics[width=.515\linewidth]{Fig_T1-01_calibration_curve.pdf}
+\caption{Left, traffic among the ten highest PageRank airports on the full training split. Right, Q4 reliability by occupied probability bin. M0 occupies one bin. Points below the diagonal indicate overprediction.}
+\end{figure}
+
+For a predicted probability $\hat p$ and loading $\lambda$, Python computes the premium in integer wei using decimal arithmetic,
+\[
+\pi=\max\{1,\lceil (1+\lambda)\hat p B\rceil\}.
+\]
+The full January--August M1 fit ($C=0.1$) supplies the reliability plot, pool replay and demo quote. For a sample schedule the signer uses origin local time and the median training distance for the route. The quote uses a real model output for an illustrative flight. It is not an observed 2026 disruption forecast.
+
+\section{Experiments, evaluation and security}
+\subsection{T1 and T2. Forecast quality}
+\begin{table}[ht]
+\caption{Means over five paired samples on the same Q4 test set. Gain is M0 Brier minus model Brier. AP denotes average precision.}
+\centering\small\input{Final_models.tex}
+\end{table}
+
+The carrier baseline achieved the lowest Brier score and ECE. M1 raised AP from 0.03720 to 0.04141 while worsening Brier by 0.000906. A better ranking did not translate into more accurate premiums. The full-training M1 forecast 5.188\% eligibility on average against 2.811\% observed. The observed monthly rate rose from 1.675\% in October to 2.547\% in November and 4.221\% in December. A single pooled metric hides that movement.
+
+Graph features reduced M1 Brier by 0.0000653 on average and helped on all five samples. Removing airport identifiers reduced Brier even further but raised ECE. The graph comparison has two-sided paired Wilcoxon $p=0.0625$. The training samples overlap, and all use the same test rows. The five runs describe sampling sensitivity rather than five independent quarters. The graph evidence is therefore modest.
+
+\subsection{T7. Pool replay and stress scenarios}
+We offered one policy per test flight in file order. Each batch holds up to 200 simultaneous policies before settlement. A sale must pass the reserve check. Gas, operating expenses, selective purchases, oracle delays and investment returns are excluded. The assumed batch size substitutes for actual timing of sales and settlement.
+
+\begin{table}[ht]
+\caption{Q4 replay starting with 5 test ETH. Fees, paid benefits and ending balance are in ETH. LR is paid benefits divided by fees.}
+\centering\small\input{Final_pool.tex}
+\end{table}
+
+All 1,433,367 offers passed the reserve gate at each loading. The 40,289 claims cost 402.89 ETH. At zero loading the final balance was $5+743.5981-402.89=345.7081$ ETH. The surplus partly reflects excessive premiums. It does not demonstrate actuarial fairness or long-run safety.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.93\linewidth]{Fig_Q4_daily_stress.pdf}
+\caption{Exploratory daily stress test. Each path accepts all business. A deficit means at least one negative daily close, a different event from reserve rejection.}
+\end{figure}
+
+After inspecting the replay, we explored a Platt transformation fitted on September scores. September also selected $C$. The recalibrated mean fell to 1.606\%. Brier reached 0.027353, but the improvement over full-training M0 had a day-bootstrap 95\% interval from $-0.000298$ to $+0.000388$. The model now collected too little in Q4.
+
+We drew 5,000 paths of 92 days with replacement (seed 17), preserving within-day groups and using common draws for all models. We varied capital over 1, 5, 10, 25, 50 and 100 ETH. Each day collects and pays in aggregate without a reserve gate. With 5 ETH, M1's deficit frequency declined from 17.68\% at zero loading to 9.08\% at 20\% and 6.18\% at 50\%. At 20\%, Platt produced a deficit in 99.90\% of paths. Independent day draws break multi-day storm sequences. These exploratory frequencies cannot establish a universal safe loading.
+
+\subsection{T3 and T4. Execution and security}
+The local suite passed 13 functional and 16 security vectors across ten grouped Hardhat tests. A passing attack simulation means the observed behavior matched the expected outcome, which can include a documented weakness.
+
+\begin{table}[ht]
+\caption{Selected rows from the 29 recorded vectors.}
+\centering\footnotesize
+\begin{tabular}{@{}lp{3.15cm}p{3.1cm}p{3.35cm}@{}}
+\toprule
+ID & Input & Expected & Observed\\\midrule
+T3-02a & Valid signed purchase & Active, reserve $B$ & State 1, $10^{16}$ wei held\\
+T4-03a & Cutoff minus 1 s, then cutoff & Accept, then reject & Success, PurchaseClosed\\
+T4-01b & Alter signed premium & Reject signature & InvalidSignature\\
+T4-01c & Unlisted reporter & Reject result & NotOracle\\
+T4-02b & New nonce, same buyer and flight & Block second policy & AlreadyInsured\\
+T4-05a & Arrival 119 vs.\ 120 min late & Closed vs.\ Claimable & All six boundaries matched\\
+T4-05c & Recursive withdrawal & Pay at most once & Inner call failed, 0.01 ETH paid once\\
+T4-04b & Compromised reporter before revocation & One false record possible & One accepted, later call blocked\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Oracle integrity and availability.}
+The owner can revoke a reporter, but revocation does not reverse a finalized lie. A silent reporter locks reserves. Requiring $k$ of $n$ independent sources and allowing a challenge period could reduce single-key risk at the cost of slower settlement. Shared upstream data can still cause correlated errors.
+
+\paragraph{Replay and payment safety.}
+The contract checks domain, buyer, expiry, signed fields and nonce before accepting payment. A separate buyer-flight index prevents repurchase with a fresh nonce. A compromised quote key could still authorize a poor price. Withdrawal checks ownership and Claimable status, updates accounting before transferring funds and uses a reentrancy guard. A second successful withdrawal would require restoring Claimable status, which the lifecycle forbids.
+
+\subsection{T5. Execution cost}
+Both builds used the same Solidity source and Cancun target. B0 disabled optimization and B1 enabled it with 200 optimizer runs. The benchmark collected 30 receipts per operation and build, 600 in total. Deployment fell from 3,888,147 to 2,411,320 gas ($-37.98\%$). The smaller runtime change matters to individual buyers. Mean purchase gas fell from 221,037.6 to 214,619.2 ($-2.90\%$, B1 sample SD 3,122.93). At a hypothetical 20 gwei per gas, the latter would cost 0.004292384 ETH, more than the example premium. This conversion illustrates a cost constraint. Hardhat provides no observed public gas price.
+\begin{figure}[ht]
+\centering\includegraphics[width=.92\linewidth]{Fig_T5-01_gas_b0_vs_b1.pdf}
+\caption{Gas consumed by the two compiler configurations. Deployment and routine operations have different scales.}
+\end{figure}
+
+\subsection{T6 and the fitted-model demonstration}
+The original six local replays matched seven of seven checked fields per run. Each scenario ran twice. Mean elapsed times for a 15-minute delay, a 120-minute delay and cancellation were 17.5, 17.0 and 16.0 ms, respectively. These measurements exclude real wallet approval and public network confirmation. The integrated branch also passed 32 frontend tests and eight Python tests.
+
+On local chain 31337, the sample flight \code{AA-0100-JFK-LAX-2026-12-20} received $\hat p=0.0528783144238740$ and a demonstration loading of 20\%. Python signed 634,539,773,086,488 wei. The buyer purchased policy 1. The mock oracle recorded 120 minutes, settlement credited $10^{16}$ wei and the buyer withdrew exactly that amount. The final reserved and owed balances were zero. The node snapshot was restored after testing. The following hashes identify that transient run only.
+
+\begin{center}\scriptsize\ttfamily
+Buy: 0x56e30b808d4aa8d9c4d9f62191211a12f15323544c0527ec85ea628d5bf5553a\\
+Paid: 0x6a0422d3998c52122ae1858401b6257a94c5ee71fd062bab8eb07bdfb78f1529
+\end{center}
+
+The team handoff reports an additional Playwright run using a test provider. This covers the browser flow through Paid and wallet-specific reload. The browser extension still requires separate evidence.
+\IfFileExists{figures/wallet.png}{\begin{center}\includegraphics[width=.94\linewidth,height=4cm,keepaspectratio]{wallet.png}\end{center}}{\pending{Quoc Anh: insert the M1 quote, MetaMask confirmation and Paid screenshots from the recorded run as figures/wallet.png.}}
+\pending{Quoc Anh and Thuy: add the recorded buy and withdrawal hashes, policy ID, PurchaseClosed and NotOracle logs. Confirm the same deployment in the video.}
+
+\section{Conclusion and future work}
+The contract enforced the tested eligibility and reserve rules. Pricing remained the more difficult problem. Carrier smoothing achieved lower probability error than logistic regression. Graph features provided a small incremental improvement, and the apparent pool surplus depended on overprediction. Future tests should use several years of rolling validation, multiple disruption periods and independently sourced outcomes. Before wider use, the system also needs a policy for missing reports and an estimate of execution costs relative to the benefit.
+
+\paragraph{Attribution and reproducibility.}
+FlySure by y4hyya \cite{fly} informed the contract architecture. Prashant-4527's pipeline \cite{pr} informed preprocessing. Both references use the MIT license. ANTs defined the cancellation and diversion labels, implemented signed pricing and reserve accounting, and produced the figures and experiments. The class prototype uses OpenZeppelin under MIT. The team retained the Week 5 EVM results at \code{ca2a92b}, ran the training pipeline at \code{6ddc56b} and assembled the evidence at \code{b911867}. See the \href{https://github.com/tlmthuy/flight-delay-insurance-blockchain-project/tree/b911867}{ANTs source snapshot}, README, data audit and results manifest. Rebuild the model locally before requesting an M1 quote.
+
+\paragraph{Responsibilities.}
+Pham Quoc Anh leads DApp integration and video, Truong Manh Nguyen manages data, models, graph analysis and the pool replay, and Tran Le Minh Thuy leads contract and oracle testing. The group reviews the written submission.
+\pending{Team lead: confirm contribution percentages and the authorship declaration with all members. Check local deployment acceptance on the portal, the final repository, release tag and video link. No Sepolia results are claimed.}
+\bibliographystyle{splncs04}
+\bibliography{references}
+\end{document}
+
