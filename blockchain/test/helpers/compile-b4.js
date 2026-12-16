@@ -19,7 +19,8 @@ const packedPolicy = `struct Policy {
 async function compileB4() {
   const qualifiedName = `${source}:${name}`;
   const build = await artifacts.getBuildInfo(qualifiedName);
-  assert.equal(build.solcLongVersion, solc.version());
+  const compilerRelease = (version) => version.replace(/\.Emscripten\.clang$/, "");
+  assert.equal(compilerRelease(build.solcLongVersion), compilerRelease(solc.version()));
   const input = structuredClone(build.input);
   input.settings.outputSelection = { [source]: { [name]: ["abi", "evm.bytecode.object", "storageLayout"] } };
 
