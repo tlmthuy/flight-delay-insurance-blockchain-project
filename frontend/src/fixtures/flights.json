@@ -1,0 +1,75 @@
+{
+  "_note": "SAMPLE DATA for UI development only. Schedules, dates and probabilities are illustrative, not taken from the Kaggle 2015 dataset or a trained model. Dates are placed in the future so purchase deadlines can be exercised. Format follows shared/integration-v1.md §3.3. Replace with shared/fixtures/flights.json from risk/ (NG01) once agreed.",
+  "flights": [
+    {
+      "flightKey": "AA-0100-JFK-LAX-2026-12-20",
+      "flightId": "0x45ee70b5fad6ce3dd61a80a12f7051a7596d56d701b2a0f26220158b885ada7a",
+      "carrier": "AA",
+      "carrierName": "American Airlines Inc.",
+      "flightNumber": "100",
+      "origin": "JFK",
+      "originCity": "New York",
+      "originTimeZone": "America/New_York",
+      "destination": "LAX",
+      "destinationCity": "Los Angeles",
+      "destinationTimeZone": "America/Los_Angeles",
+      "scheduledDepartureUtc": 1797771600,
+      "scheduledArrivalUtc": 1797794700,
+      "probability": "0.05",
+      "finalResult": null
+    },
+    {
+      "flightKey": "DL-1580-ATL-ORD-2026-12-21",
+      "flightId": "0x595a6231d39fc76039102dcb324eca07e629a955af5291f9670cc593281a0c4f",
+      "carrier": "DL",
+      "carrierName": "Delta Air Lines Inc.",
+      "flightNumber": "1580",
+      "origin": "ATL",
+      "originCity": "Atlanta",
+      "originTimeZone": "America/New_York",
+      "destination": "ORD",
+      "destinationCity": "Chicago",
+      "destinationTimeZone": "America/Chicago",
+      "scheduledDepartureUtc": 1797892200,
+      "scheduledArrivalUtc": 1797900300,
+      "probability": "0.083",
+      "finalResult": null
+    },
+    {
+      "flightKey": "UA-0523-ORD-SFO-2026-12-22",
+      "flightId": "0x38e41eb32c11eb7674fffeecc2e8f4b4504ea1b06f52e2c44366b114031557d5",
+      "carrier": "UA",
+      "carrierName": "United Air Lines Inc.",
+      "flightNumber": "523",
+      "origin": "ORD",
+      "originCity": "Chicago",
+      "originTimeZone": "America/Chicago",
+      "destination": "SFO",
+      "destinationCity": "San Francisco",
+      "destinationTimeZone": "America/Los_Angeles",
+      "scheduledDepartureUtc": 1797941700,
+      "scheduledArrivalUtc": 1797959100,
+      "probability": "0.121",
+      "finalResult": null
+    },
+    {
+      "flightKey": "B6-0615-BOS-MCO-2026-12-23",
+      "flightId": "0x9ae6a5ca34c52d15052fc918f6806cda65a15eb95b46760058b74223dc5fafde",
+      "carrier": "B6",
+      "carrierName": "JetBlue Airways",
+      "flightNumber": "615",
+      "origin": "BOS",
+      "originCity": "Boston",
+      "originTimeZone": "America/New_York",
+      "destination": "MCO",
+      "destinationCity": "Orlando",
+      "destinationTimeZone": "America/New_York",
+      "scheduledDepartureUtc": 1798027200,
+      "scheduledArrivalUtc": 1798038300,
+      "probability": "0.064",
+      "finalResult": {
+        "kind": "Cancelled"
+      }
+    }
+  ]
+}

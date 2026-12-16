@@ -1,0 +1,13 @@
+scenario_id: T5-01
+hypothesis: H4
+frozen_at: M2
+contract: ANTsFlightInsurance
+solidity_version: "0.8.28"
+evm_version: cancun
+network: hardhat-evm (chainId 31337)
+builds:
+  B0_opt_off: { optimizer_enabled: false }
+  B1_opt_on:  { optimizer_enabled: true, runs: 200 }
+repetitions_per_function: 30
+functions: [deploy, fund, setOracle, registerFlight, buyPolicy, recordResult, settlePolicy, settlePolicy_closed, withdrawPayout]
+gas_price_gwei: 20

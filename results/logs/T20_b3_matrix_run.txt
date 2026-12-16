@@ -1,0 +1,70 @@
+=== t20-b3-matrix-final.err ===
+=== t20-b3-matrix-final.log ===
+Resuming after 9 completed pairs with fresh workers
+Preparing and warming B2Multi
+B2Multi calibration READY
+Preparing and warming B3
+B3 calibration READY
+full pair 2 position 1 B3: 77.72 s, 0.088388 net CPU Wh
+full pair 2 position 2 B2Multi: 82.97 s, 0.039585 net CPU Wh
+full pair 3 position 1 B2Multi: 86.53 s, 0.063376 net CPU Wh
+full pair 3 position 2 B3: 78.78 s, 0.026168 net CPU Wh
+Worker required termination after all measurements were saved
+Worker required termination after all measurements were saved
+Resuming after 11 completed pairs with fresh workers
+Preparing and warming B2Multi
+B2Multi calibration READY
+Preparing and warming B3
+B3 calibration READY
+full pair 4 position 1 B3: 82.39 s, 0.073572 net CPU Wh
+full pair 4 position 2 B2Multi: 88.97 s, 0.078813 net CPU Wh
+=== t20-b3-matrix-part2.err ===
+=== t20-b3-matrix-part2.log ===
+Resuming after 7 completed pairs with fresh workers
+Preparing and warming B2Multi
+B2Multi calibration READY
+Preparing and warming B3
+B3 calibration READY
+buy pair 4 position 1 B3: 51.05 s, 0.032103 net CPU Wh
+buy pair 4 position 2 B2Multi: 60.30 s, 0.027569 net CPU Wh
+full pair 1 position 1 B2Multi: 78.25 s, 0.039219 net CPU Wh
+full pair 1 position 2 B3: 68.78 s, 0.111810 net CPU Wh
+Worker required termination after all measurements were saved
+Worker required termination after all measurements were saved
+=== t20-b3-matrix-resume.err ===
+Traceback (most recent call last):
+  File "C:\Ổ D\blockchain\blockchain project\LAB5-BlockChain\scripts\measure_b3_operator_energy.py", line 218, in <module>
+    main()
+    ~~~~^^
+  File "C:\Ổ D\blockchain\blockchain project\LAB5-BlockChain\scripts\measure_b3_operator_energy.py", line 99, in main
+    shutil.copyfile(args.resume_from, output / "energy.csv")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\USER\miniconda3\Lib\shutil.py", line 239, in copyfile
+    if _samefile(src, dst):
+       ~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\USER\miniconda3\Lib\shutil.py", line 216, in _samefile
+    return os.path.samefile(src, dst)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<frozen genericpath>", line 136, in samefile
+TypeError: stat: path should be string, bytes, os.PathLike or integer, not NoneType
+=== t20-b3-matrix-resume.log ===
+=== t20-b3-matrix.err ===
+=== t20-b3-matrix.log ===
+Preparing and warming B2Multi
+B2Multi calibration READY
+Preparing and warming B3
+B3 calibration READY
+withdraw pair 1 position 1 B2Multi: 21.20 s, 0.020988 net CPU Wh
+withdraw pair 1 position 2 B3: 23.71 s, 0.030418 net CPU Wh
+withdraw pair 2 position 1 B3: 20.38 s, 0.012500 net CPU Wh
+withdraw pair 2 position 2 B2Multi: 19.87 s, 0.028309 net CPU Wh
+withdraw pair 3 position 1 B2Multi: 18.23 s, 0.021411 net CPU Wh
+withdraw pair 3 position 2 B3: 21.84 s, 0.015308 net CPU Wh
+withdraw pair 4 position 1 B3: 20.52 s, 0.020972 net CPU Wh
+withdraw pair 4 position 2 B2Multi: 16.93 s, 0.020944 net CPU Wh
+buy pair 1 position 1 B2Multi: 60.08 s, 0.025257 net CPU Wh
+buy pair 1 position 2 B3: 58.59 s, 0.055206 net CPU Wh
+buy pair 2 position 1 B3: 59.53 s, 0.076937 net CPU Wh
+buy pair 2 position 2 B2Multi: 58.16 s, 0.103266 net CPU Wh
+buy pair 3 position 1 B2Multi: 46.56 s, 0.036557 net CPU Wh
+buy pair 3 position 2 B3: 59.03 s, 0.057365 net CPU Wh

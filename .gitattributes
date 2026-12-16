@@ -1,0 +1,2 @@
+risk/data/processed/m1_manifest.json -text
+risk/data/processed/route_distances.csv -text whitespace=cr-at-eol

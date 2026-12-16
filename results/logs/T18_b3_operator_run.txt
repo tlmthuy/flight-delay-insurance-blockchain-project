@@ -1,0 +1,12 @@
+Preparing and warming B2Multi
+B2Multi calibration {'transactions': 1320, 'gasUsed': 221222208, 'oracleMs': 523.7778999997536, 'settlementMs': 14365.105899999966}
+Preparing and warming B3
+B3 calibration {'transactions': 120, 'gasUsed': 6407940, 'oracleMs': 442.9013999996823, 'settlementMs': 0.49370000016642734}
+Pair 1 position 1 B2Multi: 13.44 s, 0.017654 net CPU Wh
+Pair 1 position 2 B3: 0.48 s, 0.000153 net CPU Wh
+Pair 2 position 1 B3: 0.55 s, 0.000410 net CPU Wh
+Pair 2 position 2 B2Multi: 9.39 s, 0.008740 net CPU Wh
+Pair 3 position 1 B2Multi: 10.41 s, 0.002845 net CPU Wh
+Pair 3 position 2 B3: 0.40 s, 0.000342 net CPU Wh
+Pair 4 position 1 B3: 0.32 s, 0.000097 net CPU Wh
+Pair 4 position 2 B2Multi: 6.93 s, 0.009468 net CPU Wh

@@ -1,0 +1,21 @@
+{
+  "name": "ants-flight-insurance-blockchain",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Smart contracts, security tests, and B0/B1 gas benchmarks for ANTs Parametric Flight Delay Insurance (IS355)",
+  "scripts": {
+    "compile": "hardhat compile",
+    "compile:b0": "HARDHAT_OPTIMIZER=false hardhat compile --force",
+    "compile:b1": "HARDHAT_OPTIMIZER=true hardhat compile --force",
+    "test": "hardhat test",
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost",
+    "benchmark:gas": "node scripts/run_b0_b1_benchmark.js"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.18"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.1.0"
+  }
+}

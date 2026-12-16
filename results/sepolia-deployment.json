@@ -1,0 +1,19 @@
+{
+  "network": "Sepolia",
+  "chainId": 11155111,
+  "address": "0xe86fe1126d39991fb1212e180C189B03D04A7D89",
+  "deployTxHash": "0x60ea62ad8f0afe803c0728e6182c757a9332574166f53768845602912afaeda2",
+  "receiptStatus": 1,
+  "blockNumber": 12328563,
+  "gasUsed": "17293332",
+  "owner": "0x61a20C3b27Ab8F31B6fAA96b4C87C722758F8114",
+  "quoteSigner": "0x04877ebC920Cf44EBC87702c13aA426EA44FCCB7",
+  "oracle": "0xa122c1bd3Bd1DE0Ffc55F58A7Bc97a700Eb9dC65",
+  "compilerVersion": "0.8.28+commit.7893614a",
+  "runtimeKeccak256": "0x30646ba7069cb627c4f59f1abfec06740bbfcadd33fb493f6f2e36f01a68fc63",
+  "sourcifyMatch": "exact_match",
+  "sourcifyVerificationId": "b10a52e8-7670-480b-9b5d-78ab12f80713",
+  "verifiedAtUtc": "2026-12-13T10:48:31Z",
+  "etherscan": "https://sepolia.etherscan.io/address/0xe86fe1126d39991fb1212e180C189B03D04A7D89#code",
+  "sourcify": "https://repo.sourcify.dev/11155111/0xe86fe1126d39991fb1212e180C189B03D04A7D89"
+}

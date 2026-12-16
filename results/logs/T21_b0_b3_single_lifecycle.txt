@@ -1,0 +1,48 @@
+=== B0 ===
+{"build":"B0","creationHash":"0xd49bc42441ba1720afa960379bde35a80c1edc239c62ea3b95edda8cd24fd910","runtimeHash":"0x8c71656fd2fb2a8e491f892b4176b5ba88093c525c5cde5c6754eba23ca0fa86"}
+Prepared 20/120 flights
+Prepared 40/120 flights
+Prepared 60/120 flights
+Prepared 80/120 flights
+Prepared 100/120 flights
+Prepared 120/120 flights
+B0/buy: 12000 receipts, 2645582304 gas, 0.368285806 gross CPU Wh
+B0/operator: 12120 receipts, 596721288 gas, 0.185382389 gross CPU Wh
+B0/withdraw: 12000 receipts, 589599588 gas, 0.168486778 gross CPU Wh
+Worker shutdown timed out after CSV was saved
+=== B1 ===
+{"build":"B1","creationHash":"0xbeb406353dda033d3165f0788a7dec8ac54602c5b7273240d29808317bbc53b9","runtimeHash":"0x5cc36cca8bd93f7e1c16b2b8382e34d25c9e595426ddaf3f6e1fcfd00278b395"}
+Prepared 20/120 flights
+Prepared 40/120 flights
+Prepared 60/120 flights
+Prepared 80/120 flights
+Prepared 100/120 flights
+Prepared 120/120 flights
+B1/buy: 12000 receipts, 2568566028 gas, 0.122256929 gross CPU Wh
+B1/operator: 12120 receipts, 581670768 gas, 0.065201527 gross CPU Wh
+B1/withdraw: 12000 receipts, 575643588 gas, 0.060772385 gross CPU Wh
+Worker shutdown timed out after CSV was saved
+=== B2 ===
+{"build":"B2","creationHash":"0x7880da95465f4d9c037c99d3009e8f3f67f1625b2ac8fb0949e067b4bc9b5d17","runtimeHash":"0x6075e1287555b6556e7a2f938d33da999237de3c9fb00c58cf1efd64d055268c"}
+Prepared 20/120 flights
+Prepared 40/120 flights
+Prepared 60/120 flights
+Prepared 80/120 flights
+Prepared 100/120 flights
+Prepared 120/120 flights
+B2/buy: 12000 receipts, 2571349920 gas, 0.118960014 gross CPU Wh
+B2/operator: 1320 receipts, 221330208 gas, 0.025385743 gross CPU Wh
+B2/withdraw: 12000 receipts, 575907588 gas, 0.057939427 gross CPU Wh
+Worker shutdown timed out after CSV was saved
+=== B3 ===
+{"build":"B3","creationHash":"0x027e7d56b4c4083c518e85b4921feedb887faaee06a30102c409aa483443c584","runtimeHash":"0x16845ecff0a3b2de1e3ed396a5ca54b603e8af9acd3ab8a44779dd288a4b3dcb"}
+Prepared 20/120 flights
+Prepared 40/120 flights
+Prepared 60/120 flights
+Prepared 80/120 flights
+Prepared 100/120 flights
+Prepared 120/120 flights
+B3/buy: 12000 receipts, 2643517872 gas, 0.307250934 gross CPU Wh
+B3/operator: 120 receipts, 6407940 gas, 0.002995015 gross CPU Wh
+B3/withdraw: 12000 receipts, 635379588 gas, 0.197693561 gross CPU Wh
+Worker shutdown timed out after CSV was saved

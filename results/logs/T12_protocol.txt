@@ -1,0 +1,6 @@
+T12 confirmation run
+12 new rotating B0/B1/B2 groups, each build 30 policies x 500 loops
+Primary contrast: paired B1 vs B2, idle-adjusted electricity Wh per 15000 policies
+Exact two-sided sign test, alpha 0.05, no interim stopping, exclude only exact ties from sign test
+B0 vs B1 descriptive secondary contrast; report active Wh and derived CO2 for context
+Do not pool with T10/T11; same-machine ordered blocks limit generalization

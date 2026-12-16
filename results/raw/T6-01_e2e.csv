@@ -1,0 +1,7 @@
+scenario_id,run_idx,case_name,flight_key,expected_status,observed_status,expected_payout_wei,observed_payout_wei,fields_matched,total_fields,stage_total_ms,offchain_onchain_match,passed,network,git_commit,run_date
+T6-01,1,On-time / below-threshold (15 min),AA-0100-JFK-LAX-2026-12-20,4,4,0,0,7,7,15,true,true,hardhat-evm,ca2a92b,2026-12-10
+T6-01,1,Exactly threshold delay (120 min),DL-1580-ATL-ORD-2026-12-21,3,3,10000000000000000,10000000000000000,7,7,18,true,true,hardhat-evm,ca2a92b,2026-12-10
+T6-01,1,Confirmed cancellation,B6-0615-BOS-MCO-2026-12-23,3,3,10000000000000000,10000000000000000,7,7,15,true,true,hardhat-evm,ca2a92b,2026-12-10
+T6-01,2,On-time / below-threshold (15 min),AA-0100-JFK-LAX-2026-12-20,4,4,0,0,7,7,20,true,true,hardhat-evm,ca2a92b,2026-12-10
+T6-01,2,Exactly threshold delay (120 min),DL-1580-ATL-ORD-2026-12-21,3,3,10000000000000000,10000000000000000,7,7,16,true,true,hardhat-evm,ca2a92b,2026-12-10
+T6-01,2,Confirmed cancellation,B6-0615-BOS-MCO-2026-12-23,3,3,10000000000000000,10000000000000000,7,7,17,true,true,hardhat-evm,ca2a92b,2026-12-10

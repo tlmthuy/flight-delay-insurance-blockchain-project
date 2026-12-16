@@ -1,0 +1,250 @@
+{
+  "matched_cases": 24,
+  "lower_operator_gas": 24,
+  "lower_lifecycle_gas": 17,
+  "operator_saving_pct_min": 46.96242036156657,
+  "operator_saving_pct_median": 80.58494854326908,
+  "operator_saving_pct_max": 95.99864544278255,
+  "cases": [
+    {
+      "policies": 3,
+      "flights": 1,
+      "kind": 1,
+      "delay": 59,
+      "b2_operator_gas": 101174,
+      "b3_operator_gas": 43329,
+      "operator_saving_pct": 57.17377982485619,
+      "lifecycle_saving_pct": -1.3307942374247164
+    },
+    {
+      "policies": 3,
+      "flights": 1,
+      "kind": 1,
+      "delay": 130,
+      "b2_operator_gas": 123684,
+      "b3_operator_gas": 65599,
+      "operator_saving_pct": 46.96242036156657,
+      "lifecycle_saving_pct": -2.2974323822580183
+    },
+    {
+      "policies": 3,
+      "flights": 1,
+      "kind": 1,
+      "delay": 180,
+      "b2_operator_gas": 123989,
+      "b3_operator_gas": 65679,
+      "operator_saving_pct": 47.02836541951302,
+      "lifecycle_saving_pct": -2.706121096482584
+    },
+    {
+      "policies": 3,
+      "flights": 1,
+      "kind": 2,
+      "delay": 0,
+      "b2_operator_gas": 123595,
+      "b3_operator_gas": 64566,
+      "operator_saving_pct": 47.760022654638135,
+      "lifecycle_saving_pct": -2.5201826950993858
+    },
+    {
+      "policies": 3,
+      "flights": 1,
+      "kind": 3,
+      "delay": 0,
+      "b2_operator_gas": 101095,
+      "b3_operator_gas": 42892,
+      "operator_saving_pct": 57.572580246302984,
+      "lifecycle_saving_pct": -1.2839427095365101
+    },
+    {
+      "policies": 12,
+      "flights": 1,
+      "kind": 1,
+      "delay": 59,
+      "b2_operator_gas": 260881,
+      "b3_operator_gas": 43329,
+      "operator_saving_pct": 83.39127801564698,
+      "lifecycle_saving_pct": 3.488299131676001
+    },
+    {
+      "policies": 12,
+      "flights": 1,
+      "kind": 1,
+      "delay": 130,
+      "b2_operator_gas": 290021,
+      "b3_operator_gas": 65599,
+      "operator_saving_pct": 77.38129307877705,
+      "lifecycle_saving_pct": 2.01065547392992
+    },
+    {
+      "policies": 12,
+      "flights": 1,
+      "kind": 1,
+      "delay": 180,
+      "b2_operator_gas": 291241,
+      "b3_operator_gas": 65679,
+      "operator_saving_pct": 77.44857351815163,
+      "lifecycle_saving_pct": 1.3400415551341274
+    },
+    {
+      "policies": 12,
+      "flights": 1,
+      "kind": 2,
+      "delay": 0,
+      "b2_operator_gas": 290558,
+      "b3_operator_gas": 64566,
+      "operator_saving_pct": 77.77861907089118,
+      "lifecycle_saving_pct": 1.4695801770658112
+    },
+    {
+      "policies": 12,
+      "flights": 1,
+      "kind": 3,
+      "delay": 0,
+      "b2_operator_gas": 260689,
+      "b3_operator_gas": 42892,
+      "operator_saving_pct": 83.5466782257786,
+      "lifecycle_saving_pct": 3.4971227447770326
+    },
+    {
+      "policies": 32,
+      "flights": 1,
+      "kind": 1,
+      "delay": 59,
+      "b2_operator_gas": 609107,
+      "b3_operator_gas": 43329,
+      "operator_saving_pct": 92.88647150664826,
+      "lifecycle_saving_pct": 4.491418622735197
+    },
+    {
+      "policies": 32,
+      "flights": 1,
+      "kind": 1,
+      "delay": 130,
+      "b2_operator_gas": 652117,
+      "b3_operator_gas": 65599,
+      "operator_saving_pct": 89.94060881712944,
+      "lifecycle_saving_pct": 2.8538212127044877
+    },
+    {
+      "policies": 32,
+      "flights": 1,
+      "kind": 1,
+      "delay": 180,
+      "b2_operator_gas": 655167,
+      "b3_operator_gas": 65679,
+      "operator_saving_pct": 89.97522769003933,
+      "lifecycle_saving_pct": 2.1718134897492707
+    },
+    {
+      "policies": 32,
+      "flights": 1,
+      "kind": 2,
+      "delay": 0,
+      "b2_operator_gas": 653906,
+      "b3_operator_gas": 64566,
+      "operator_saving_pct": 90.12610375191541,
+      "lifecycle_saving_pct": 2.289121755947432
+    },
+    {
+      "policies": 32,
+      "flights": 1,
+      "kind": 3,
+      "delay": 0,
+      "b2_operator_gas": 608689,
+      "b3_operator_gas": 42892,
+      "operator_saving_pct": 92.9533801333686,
+      "lifecycle_saving_pct": 4.491922833372666
+    },
+    {
+      "policies": 60,
+      "flights": 1,
+      "kind": 1,
+      "delay": 59,
+      "b2_operator_gas": 1072581,
+      "b3_operator_gas": 43329,
+      "operator_saving_pct": 95.96030509583892,
+      "lifecycle_saving_pct": 4.613881448573089
+    },
+    {
+      "policies": 60,
+      "flights": 1,
+      "kind": 1,
+      "delay": 130,
+      "b2_operator_gas": 1130681,
+      "b3_operator_gas": 65599,
+      "operator_saving_pct": 94.1982751987519,
+      "lifecycle_saving_pct": 2.987346892680761
+    },
+    {
+      "policies": 60,
+      "flights": 1,
+      "kind": 1,
+      "delay": 180,
+      "b2_operator_gas": 1136781,
+      "b3_operator_gas": 65679,
+      "operator_saving_pct": 94.22237000794348,
+      "lifecycle_saving_pct": 2.2483254710433127
+    },
+    {
+      "policies": 60,
+      "flights": 1,
+      "kind": 2,
+      "delay": 0,
+      "b2_operator_gas": 1134942,
+      "b3_operator_gas": 64566,
+      "operator_saving_pct": 94.31107492717689,
+      "lifecycle_saving_pct": 2.363626826450483
+    },
+    {
+      "policies": 60,
+      "flights": 1,
+      "kind": 3,
+      "delay": 0,
+      "b2_operator_gas": 1071937,
+      "b3_operator_gas": 42892,
+      "operator_saving_pct": 95.99864544278255,
+      "lifecycle_saving_pct": 4.612611732532762
+    },
+    {
+      "policies": 60,
+      "flights": 6,
+      "kind": 1,
+      "delay": 130,
+      "b2_operator_gas": 1294196,
+      "b3_operator_gas": 332094,
+      "operator_saving_pct": 74.33974452092264,
+      "lifecycle_saving_pct": 0.7232870570129305
+    },
+    {
+      "policies": 60,
+      "flights": 6,
+      "kind": 2,
+      "delay": 0,
+      "b2_operator_gas": 1297932,
+      "b3_operator_gas": 325896,
+      "operator_saving_pct": 74.89113451243979,
+      "lifecycle_saving_pct": 0.2603283434917445
+    },
+    {
+      "policies": 60,
+      "flights": 12,
+      "kind": 1,
+      "delay": 130,
+      "b2_operator_gas": 1699484,
+      "b3_operator_gas": 651864,
+      "operator_saving_pct": 61.64341647229394,
+      "lifecycle_saving_pct": -0.6417475316237037
+    },
+    {
+      "policies": 60,
+      "flights": 12,
+      "kind": 2,
+      "delay": 0,
+      "b2_operator_gas": 1700856,
+      "b3_operator_gas": 639468,
+      "operator_saving_pct": 62.40316640562164,
+      "lifecycle_saving_pct": -0.9970491579399374
+    }
+  ]
+}

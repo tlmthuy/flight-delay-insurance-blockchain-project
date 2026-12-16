@@ -1,0 +1,5 @@
+OS: Windows-10-10.0.26300-SP0
+Machine: AMD64
+Processor: Intel64 Family 6 Model 154 Stepping 3, GenuineIntel
+CPU_Count: 16
+Python: 3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]

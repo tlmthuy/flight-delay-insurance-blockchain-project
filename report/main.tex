@@ -1,0 +1,563 @@
+% Edit in Overleaf with pdfLaTeX.
+\documentclass[runningheads]{llncs}
+\usepackage{graphicx,booktabs,amsmath,xcolor}
+\usepackage[a4paper,left=18mm,right=18mm,top=17mm,bottom=18mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\textfloatsep}{11pt plus 2pt minus 3pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{0.96}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+\title{Blockchain-Based Parametric Flight Delay Insurance Supported by Historical Aviation Data Analysis}
+\titlerunning{Parametric Flight Delay Insurance}
+\author{Tran Le Minh Thuy \and Pham Quoc Anh \and Truong Manh Nguyen}
+\authorrunning{ANTs, IS355, Q4H648}
+\institute{Faculty of Information Systems, University of Information Technology,\\
+Vietnam National University Ho Chi Minh City, Vietnam\\
+IS355, Group Q4H648 (ANTs), Track A, Research Level 4\\
+Student IDs 23521560, 20521077 and 23521065, respectively}
+\maketitle
+\begingroup\small\noindent\textbf{Project source code.} \href{https://github.com/tlmthuy/flight-delay-insurance-blockchain-project}{\textbf{ANTs GitHub repository}}\enspace\textbar\enspace\href{https://drive.google.com/file/d/1NKW4XOknsSZyld3qP94r51pmt960DdRb/view?usp=sharing}{\textbf{Video presentation (Google Drive)}}\par\endgroup
+\begin{abstract}
+This prototype sells fixed-benefit cover for flight cancellation or an arrival delay of at least 120 minutes. Ethereum enforces the signed premium, reserves 0.01 test ETH and restricts withdrawal to the buyer. We evaluate pricing on 5,819,079 US flights from 2015 with a time-ordered split. On the fourth-quarter holdout, carrier smoothing achieved a Brier score of 0.027420 against 0.028326 for logistic regression. Adding airport graph features lowered the logistic model's mean Brier score by 0.000065 (exploratory paired Wilcoxon $p=0.0625$). On Hardhat, batching 30 eligible policies cut settlement gas by 61.86\%. In a separate laptop experiment with 12 matched groups, mean idle-adjusted electricity fell from 0.03010 to 0.00429 Wh per 15,000 settlements (85.8\% lower, exact two-sided sign $p=0.0004883$ under the independence assumption). In a three-threshold experiment with 30 policies on one flight, B3 reduced total lifecycle gas by 2.53\% while buyer gas rose by 4.32\%. The contract deployed with an exact source match on Sepolia. Payout accuracy still depends on the authorized oracle.
+\keywords{Parametric insurance \and Ethereum \and Calibration \and Airport networks}
+\end{abstract}
+
+\section{Introduction}
+Two passengers may miss the same connection even if their inbound flights arrive 119 and 120 minutes late. Policy V1 pays the second passenger and leaves the first without a benefit. That one-minute boundary illustrates basis risk: the policy uses the recorded event as a proxy for the passenger's loss. Cancellation also qualifies. A final diversion without cancellation closes the policy without payment.
+
+Passengers use a web client to review price and purchase cover. The pool operator registers flights and funds the contract. On Ethereum, buyer and operator can inspect the same policy state, verify the purchase receipt and check the accounting for a payout. The oracle operator supplies the flight result, while a separate signer authorizes the price. The demo uses scheduled sample flights and mock outcomes with test funds.
+
+We ask how accurately a carrier baseline and a schedule-based model estimate eligibility, whether airport network features help, and how forecasts and a safety loading affect a historical pool. We also test enforcement and execution cost, including when batching offsets its deployment overhead. Data evaluation uses US flights in 2015, and runtime experiments use Hardhat. A separate Sepolia deployment provides publicly verifiable deployment evidence.
+
+\section{Foundations and related work}
+An Ethereum transaction asks the EVM to run a contract function against the current chain state. A successful call can update storage and emit events in the receipt. The Web3 client reads state over JSON-RPC and asks the buyer's wallet to authorize writes. We report gas units for that execution and identify the gas price assumption separately when estimating an ETH cost.
+
+\subsection{Parametric cover and pooled funds}
+In a parametric contract, observable events determine eligibility. Goffard and Loisel study collaborative insurance in which surplus providers lock capital and receive tokens \cite{pool}. Our smaller experiment treats the pool as a prefunded balance. A buyer pays once and the contract reserves the entire benefit. A funder can contribute test ETH, while the owner may withdraw only surplus. We model neither investment returns nor a market for capital.
+
+AXA Fizzy and Etherisc FlightDelay illustrate the application of event-based cover to travel. We use these examples to motivate automatic settlement. We have no comparable observations of their pricing errors or operating costs. Table~\ref{tab:related} instead distinguishes the mechanisms covered by the academic studies and the measurements reported here.
+
+\begin{table}[ht]
+\caption{Scope of the comparison. A dash marks a question outside the cited work's role in this study.}\label{tab:related}
+\centering\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{2.7cm}p{3.9cm}p{3.9cm}p{4.2cm}@{}}
+\toprule
+Study & Trigger or input & Pricing and capital & Relevance and limit\\\midrule
+Goffard and Loisel \cite{pool} & Contractual event reported to Ethereum & Providers lock capital for cover & Pool design. We omit provider tokens.\\
+Eskandari et al. \cite{oracle} & External observations and oracle reports & --- & Source and transport risks persist after signing.\\
+Li and Jing \cite{air} & Flight delays and their propagation & --- & Network effects motivate features. Our target also counts cancellation.\\
+ANTs & Authorized result for one registered flight & Estimated eligibility and full reservation & A local oracle and one historical year limit external validity.\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Trust and probability estimation}
+An oracle converts an external observation into a message that a contract can act on. Eskandari et al.\ distinguish risks along that path \cite{oracle}. A wallet signature can establish who submitted a result. An authorized reporter can still send false data. We test both unauthorized reporting and the consequences of a compromised authorized key.
+
+Network effects in flight delays \cite{air} motivate directed airport features. We estimate the probability of a qualifying event at purchase time. A classifier can rank delayed flights well and still systematically overcharge. For outcomes $y_i$ and forecasts $p_i$, we therefore evaluate the Brier score \cite{brier} and expected calibration error (ECE) \cite{guo}:
+\begin{align}
+ BS &= n^{-1}\sum_i(p_i-y_i)^2, \qquad \Delta BS=BS_{\rm reference}-BS_{\rm model},\\
+ ECE &= \sum_{b:n_b>0}(n_b/n)\left|\bar p_b-\bar y_b\right|.
+\end{align}
+Each of ten equal-width bins contains $n_b$ predictions. Positive $\Delta BS$ indicates improvement. Large bins can hide differences among rare events, so we also compare average predicted and observed rates. We report average precision (AP) as a secondary measure of ranking.
+
+\section{Problem analysis}
+\subsection{Actors and business rules}
+The owner registers a schedule and authorizes the quote signer and oracle. The passenger requests a quote, reviews the exact premium and signs a purchase transaction. The signer commits to a price. The oracle later reports the outcome. Any caller may settle an active policy after a final result, but only the recorded buyer may withdraw the benefit.
+
+A sale requires a transaction strictly before scheduled departure minus 86,400 seconds. Equality fails. This rule reduces last-minute selection, although information about disruption can appear earlier. Each buyer address may insure a flight once. Multiple addresses remain possible. The quote expires at the earlier of the purchase cutoff and 900 seconds after issuance.
+
+\begin{table}[ht]
+\caption{Inputs, outputs and observable evidence for one policy.}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{2.3cm}p{6.1cm}p{6.8cm}@{}}
+\toprule
+Use case & Inputs & Output and evidence\\\midrule
+Register & Carrier, flight number, airports, local date and UTC times & Flight ID and registered schedule\\
+Quote & Buyer address, schedule, features, model and loading & Signed terms in wei, expiry, nonce and display information\\
+Purchase & Signed quote, signature and exact payment & Policy ID, transaction hash, buyer, reserved benefit and Active status\\
+Report & Flight ID, result kind and arrival delay in minutes & Final flight record and event\\
+Settle & Policy ID and final flight record & Claimable or Closed and amount owed\\
+Withdraw & Buyer transaction with policy ID & Paid status, transaction receipt and transferred benefit\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Exceptional paths and acceptance criteria}
+An expired quote requires a new signature. A mismatched account or deployment requires a quote for the current context. If the RPC endpoint fails, the interface must distinguish an unknown receipt from a failed purchase. A user can query the policy by flight and wallet before retrying. Insufficient surplus prevents a new sale. Missing flight data keeps the existing policy active and its reserve locked. Policy V1 has no automatic timeout refund.
+
+\begin{table}[ht]
+\caption{Requirements and where we checked them.}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lp{8.4cm}p{5.8cm}@{}}
+\toprule
+ID & Acceptance condition & Evidence\\\midrule
+F1 & Buy only with an unexpired quote for this wallet and flight, the exact premium, and sufficient reserves. & T3-02 and T4-01--03\\
+F2 & Only an authorized oracle can finalize a result. Settle once and pay only the recorded buyer. & T3-03--06 and T4-04--05\\
+F3 & After reload, recover policy status by wallet and flight. Read recent activity from the configured chain. & Local browser tests and receipt checks\\
+N1 & Keep quote and payout terms verifiable. Reject replays and recursive withdrawals. & EIP-712 fields, T4-02 and T4-05\\
+N2 & Bound batch settlement to ten policies. Record gas and replay time under a documented workload. & T5, T6 and T10\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{System design}
+\subsection{Data paths and trust boundaries}
+\begin{figure}[ht]
+\centering\includegraphics[width=.82\linewidth,height=.24\textheight,keepaspectratio]{Fig_final_architecture.pdf}
+\caption{The wallet authorizes purchase. The signer fixes the premium, and a separate authorized operator supplies the flight outcome. Dashboard reads use contract events.}
+\end{figure}
+
+The data model has three main records. A flight key combines carrier, flight number, airports and local departure date. The contract stores its hash, UTC schedule and final result. A signed quote links that flight and buyer to the premium, payout and expiry. A policy points to one flight and records the buyer, premium, payout and status. Several policies may point to the same flight. A buyer--flight index finds the policy after reload, while a nonce registry prevents quote reuse.
+
+The EIP-712 domain binds the chain and verifying contract \cite{eip}. The message covers the buyer, flight ID, departure, premium, payout, delay threshold, purchase deadline, issuance, expiry, nonce and policy and model versions. The buyer authorizes the purchase separately. The displayed probability and loading remain outside the signature. A modified display could mislead the buyer even when the signed premium is intact. A production interface should recompute the amount from authenticated inputs.
+
+
+\subsection{DApp, Web3 and model integration}
+Figure~\ref{fig:dapp-components} shows the local integration. The model runs in Python and the signed quote is transferred as JSON. React loads the catalog and quote, then prepares calls with ethers. MetaMask authorizes state-changing calls through the selected account. The deployment export supplies the ABI and address. The client uses RPC reads to recover policies and index the configured block window. It prompts for a fresh quote when the wallet or deployment changes and uses receipt verification to confirm a purchase. The demo oracle supplies synthetic outcomes through a separate authorized account.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.82\linewidth,height=.24\textheight,keepaspectratio]{Fig_DApp_Architecture.pdf}
+\caption{Local DApp components and interfaces. Reads and logs feed the policy view and activity dashboard.}
+\label{fig:dapp-components}
+\end{figure}
+
+\subsection{Reserve accounting and lifecycle}
+Let $C$ be contract balance, $R$ active reserves, $O$ unpaid credits and $B=10^{16}$ wei the fixed benefit. Available surplus is $C-R-O$. A purchase with premium $\pi$ must satisfy $C+\pi\geq R+O+B$. Table~\ref{tab:life} gives the effect of each transition. The buyer pays network gas separately.
+\begin{table}[ht]
+\caption{State transitions and changes in accounting balances.}\label{tab:life}
+\centering\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Condition & Transition & $\Delta C$ & $\Delta R$ & $\Delta O$\\\midrule
+Accepted purchase & None $\to$ Active & $+\pi$ & $+B$ & 0\\
+No final report & Active $\to$ Active & 0 & 0 & 0\\
+Eligible result & Active $\to$ Claimable & 0 & $-B$ & $+B$\\
+Ineligible result & Active $\to$ Closed & 0 & $-B$ & 0\\
+Buyer withdraws & Claimable $\to$ Paid & $-B$ & 0 & $-B$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Settlement converts the reserve into a credit or releases it. A failed transfer reverts the withdrawal, leaving the credit available. Separating settlement from withdrawal lets other policies settle even when one recipient cannot receive ETH.
+
+\section{Implementation}
+\subsection{Contract and Web3 client}
+We compiled Solidity 0.8.28 for Cancun with Hardhat 2 and used OpenZeppelin Contracts 5 \cite{oz}. The deployment script targets localhost on chain 31337. It assigns separate deployer, signer, oracle and buyer accounts, funds the demo with 0.5 test ETH and registers four sample flights. It exports the ABI, contract address and flight catalog. These generated files must come from the same deployment. The historical pool study uses a separate 5 ETH initial balance.
+
+\begin{table}[ht]
+\caption{Main calls of \code{ANTsFlightInsurance}. The contract checks each condition even when the DApp has already checked it.}
+\centering\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llp{5.1cm}l@{}}
+\toprule
+Call & Caller & Main check & Event\\\midrule
+\code{fund} & Anyone & Positive deposit & PoolFunded\\
+\code{registerFlight} & Owner & Unique ID, valid schedule & FlightRegistered\\
+\code{buyPolicy} & Buyer & Signature, time, value, nonce, capacity & PolicyPurchased\\
+\code{recordResult} & Oracle & Registered flight and valid first report & FlightResultRecorded\\
+\code{settlePolicy} & Anyone & Active and final & PolicySettled\\
+\code{settlePolicies} & Anyone & 1--10 active policies on one flight, final result & PolicySettled per policy\\
+\code{withdrawPayout} & Buyer & Claimable and owned & PayoutWithdrawn\\
+\code{withdrawSurplus} & Owner & Within free balance & SurplusWithdrawn\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The React and TypeScript client checks the deployment, buyer, chosen flight and quote expiry, then checks the purchase receipt against the quote. Changing accounts triggers a fresh lookup. The local DApp supports oracle reporting, settlement and buyer withdrawal. Its activity dashboard counts purchase, settlement and withdrawal events in the latest 1,000 blocks and lists up to ten recent events. A batch emits one settlement event per policy.
+
+\subsection{Data preparation}
+We obtained 5,819,079 US flights with 31 columns from the 2015 DOT dataset \cite{data}. The 592,406,591-byte file was read in chunks of 100,000 rows. In October, both airport columns contained five-digit identifiers. We derived 307 unique mappings from the October BTS origin and destination pairs \cite{bts}. This resolved both endpoints of all 486,165 affected rows before splitting. We used only identifier pairs from this lookup. No outcome field entered the mapping.
+
+The target equals one for cancellation or a non-diverted arrival at least 120 minutes late. There were 89,884 cancellations and 15,187 non-cancelled diversions. We assigned the latter zero and found no missing arrival delay among the remaining flights. All rows received labels, including 206,140 positive cases.
+
+\begin{table}[ht]
+\caption{Time split and observed benefit frequency. We fixed the test period before fitting the models.}
+\centering\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Role & 2015 months & Flights & Eligible & Rate\\\midrule
+Training & January--August & 3,920,766 & 158,341 & 4.039\%\\
+Validation & September & 464,946 & 7,510 & 1.615\%\\
+Test & October--December & 1,433,367 & 40,289 & 2.811\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Estimators and pricing}
+M0 estimates a smoothed rate for carrier $c$ with $k_c$ eligible outcomes in $n_c$ flights. With global training rate $\bar y$, the estimate is $(k_c+100\bar y)/(n_c+100)$. We also evaluated smoothing weights 10 and 1,000. M1 uses logistic regression with month, day of month, weekday, carrier, both airports, scheduled departure hour, scheduled duration and distance. The pipeline blocks 18 post-outcome fields, including actual departure delay, taxi time and delay causes. It fits categorical encodings, median imputation and scaling on training rows only. Unknown months in validation and test receive no active month indicator.
+
+For each of five seeds (17, 29, 43, 71 and 101) we drew a stratified 80\% training sample shared across methods. September Brier score selected $C$ from $\{0.1,1,10\}$ for each logistic specification. The airport graph uses flight counts as directed edge weights. Each seed rebuilds its own training graph and appends PageRank at both endpoints, origin weighted out-degree and destination weighted in-degree. A separate model removes airport identifiers. The complete training graph has 322 nodes and 4,605 edges.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.455\linewidth]{Fig_Q4_train_routes.pdf}\hfill
+\includegraphics[width=.515\linewidth]{Fig_T1-01_calibration_curve.pdf}
+\caption{Left, traffic among the ten highest PageRank airports on the full training split. Right, Q4 reliability by occupied probability bin. M0 occupies one bin. Points below the diagonal indicate overprediction.}
+\end{figure}
+
+For a predicted probability $\hat p$ and loading $\lambda$, Python rounds up to a whole wei,
+\[
+\pi=\max\{1,\lceil (1+\lambda)\hat p B\rceil\}.
+\]
+The full January--August M1 fit ($C=0.1$) supplies the reliability plot, pool replay and demo quote. Scheduled origin time and median training distance stand in for the sample itinerary. The demo signs a zero-loading Policy V1 premium. The higher loadings below belong to the historical simulation.
+
+\section{Experiments, evaluation and security}
+\subsection{T1 and T2. Forecast quality}
+\begin{table}[ht]
+\caption{Means over five paired samples on the same Q4 test set. Gain is M0 Brier minus model Brier. AP denotes average precision.}
+\centering\small\input{Final_models.tex}
+\end{table}
+
+M1 improved AP from 0.03720 to 0.04141 but increased Brier by 0.000906. For pricing, the probability error matters directly because the premium scales with that probability. The full-training M1 forecast 5.188\% eligibility against 2.811\% observed. Observed rates rose from 1.675\% in October to 4.221\% in December.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.82\linewidth,height=.24\textheight,keepaspectratio]{Fig_final_forecast_tradeoff.pdf}
+\caption{Carrier smoothing gave the lowest Brier score. M1 and M1 with graph features achieved higher average precision on the same Q4 holdout. Each point represents a five-run mean.}
+\end{figure}
+
+Graph features reduced M1 Brier by 0.0000653 on average and helped on all five samples. Removing airport identifiers reduced Brier even further but raised ECE. The exploratory two-sided paired Wilcoxon result was \textbf{$p=0.0625$}, above the 0.05 threshold. The training samples overlap, and all use the same test rows, so the five runs describe sensitivity to training samples on one holdout.
+
+\subsection{T7. Pool replay and stress scenarios}
+We offered one policy per test flight in file order. Each batch holds up to 200 simultaneous policies before settlement. A sale must pass the reserve check. Gas, operating expenses, selective purchases, oracle delays and investment returns are excluded. The assumed batch size substitutes for actual timing of sales and settlement.
+
+\begin{table}[ht]
+\caption{Q4 replay starting with 5 test ETH. Fees, paid benefits and ending balance are in ETH. LR is paid benefits divided by fees.}
+\centering\small\input{Final_pool.tex}
+\end{table}
+
+All 1,433,367 offers passed the reserve gate at each loading. The 40,289 claims cost 402.89 ETH. At zero loading the final balance was $5+743.5981-402.89=345.7081$ ETH. The surplus partly reflects excessive premiums. It does not demonstrate actuarial fairness or long-run safety.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.82\linewidth,height=.24\textheight,keepaspectratio]{Fig_final_loading.pdf}
+\caption{The same replay paid 402.89 test ETH at every loading. Additional loading raised premiums without changing which flights qualified.}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.82\linewidth,height=.24\textheight,keepaspectratio]{Fig_Q4_daily_stress.pdf}
+\caption{Exploratory daily stress test. Each path accepts all business. A deficit means at least one negative daily close, a different event from reserve rejection.}
+\end{figure}
+
+After inspecting the replay, we explored a Platt transformation fitted on September scores. September also selected $C$. The recalibrated mean fell to 1.606\%. Brier reached 0.027353, but the improvement over full-training M0 had a day-bootstrap 95\% interval from $-0.000298$ to $+0.000388$. The model now collected too little in Q4.
+
+We drew 5,000 paths of 92 days with replacement (seed 17), preserving within-day groups and using common draws for all models. We varied capital over 1, 5, 10, 25, 50 and 100 ETH. Each day collects and pays in aggregate without a reserve gate. With 5 ETH, M1's deficit frequency declined from 17.68\% at zero loading to 9.08\% at 20\% and 6.18\% at 50\%. At 20\%, Platt produced a deficit in 99.90\% of paths. Independent day draws break multi-day storm sequences. These exploratory frequencies cannot establish a universal safe loading.
+
+\subsection{T3 and T4. Execution and security}
+The local suite passed 13 functional and 16 security vectors across ten grouped Hardhat tests. A passing attack simulation means the observed behavior matched the expected outcome, which can include a documented weakness.
+
+\begin{table}[ht]
+\caption{Selected rows from the 29 recorded vectors.}
+\centering\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lp{4.4cm}p{4.1cm}p{4.55cm}@{}}
+\toprule
+ID & Input & Expected & Observed\\\midrule
+T3-02a & Valid signed purchase & Active, reserve $B$ & State 1, $10^{16}$ wei held\\
+T4-03a & Cutoff minus 1 s, then cutoff & Accept, then reject & Success, PurchaseClosed\\
+T4-01b & Alter signed premium & Reject signature & InvalidSignature\\
+T4-01c & Unlisted reporter & Reject result & NotOracle\\
+T4-02b & New nonce, same buyer and flight & Block second policy & AlreadyInsured\\
+T4-05a & Arrival 119 vs.\ 120 min late & Closed vs.\ Claimable & All six boundaries matched\\
+T4-05c & Recursive withdrawal & Pay at most once & Inner call failed, 0.01 ETH paid once\\
+T4-04b & Compromised reporter before revocation & One false record possible & One accepted, later call blocked\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Oracle integrity and availability.}
+The owner can revoke a reporter, but revocation does not reverse a finalized lie. A silent reporter locks reserves. Requiring $k$ of $n$ independent sources and allowing a challenge period could reduce single-key risk at the cost of slower settlement. Shared upstream data can still cause correlated errors.
+
+\paragraph{Quote replay and tampering.}
+A buyer could reuse a signed quote or edit the premium before sending it. EIP-712 binds the terms to one deployment, and the contract checks buyer, time and nonce. The buyer--flight index blocks a second purchase with a fresh nonce. Tests T4-01 and T4-02 check both cases. A compromised signer could still issue an unfair premium.
+
+\paragraph{Reentrant or repeated withdrawal.}
+A recipient contract can attempt to call back while receiving ETH. The contract checks ownership, marks the policy Paid before transferring funds and blocks reentry. In T4-05c the inner call failed and the buyer received one benefit. A failed transfer reverts the state change and leaves the credit intact.
+
+\subsection{T5. Execution cost}
+Both builds used the same Solidity source and Cancun target. B0 disabled optimization and B1 enabled it with 200 optimizer runs. The benchmark collected 30 receipts per operation and build, 600 in total. Deployment fell from 3,888,147 to 2,411,320 gas ($-37.98\%$). The smaller runtime change matters to individual buyers. Mean purchase gas fell from 221,037.6 to 214,619.2 ($-2.90\%$, B1 sample SD 3,122.93). At a hypothetical 20 gwei per gas, the latter would cost 0.004292384 ETH, more than the example premium. This conversion illustrates a cost constraint. Hardhat provides no observed public gas price.
+\begin{figure}[ht]
+\centering\includegraphics[width=.82\linewidth,height=.24\textheight,keepaspectratio]{Fig_T5-01_gas_b0_vs_b1.pdf}
+\caption{Gas consumed by the two compiler configurations. Deployment and routine operations have different scales.}
+\end{figure}
+
+\subsection{T6 and the fitted-model demonstration}
+The six Week 5 local replays matched seven of seven fields per run. Mean elapsed times for a 15-minute delay, a 120-minute delay and cancellation were 17.5, 17.0 and 16.0 ms. The submission verification passed 64 Hardhat tests, 34 frontend tests and nine Python tests. The Hardhat rerun used the local Solidity 0.8.26 artifacts. The separate deployment record uses Solidity 0.8.28. Playwright also checked the dashboard against one purchase, one settlement and one withdrawal on Hardhat.
+
+The signed M1 quote for the illustrative AA 100 flight predicted a 3.9602\% chance of a qualifying event. With zero loading, the premium was 396,024,592,790,208 wei. Playwright used a test wallet provider on Hardhat to buy, report 120 minutes, settle, withdraw 0.01 test ETH and recover Paid after reload. Figure~\ref{fig:dashboard} shows the three policy events and their transaction hashes. This browser test used an injected test wallet on a separate Hardhat instance.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth,height=.25\textheight,keepaspectratio]{Fig_final_dashboard.png}
+\caption{The Vietnamese dashboard after the M1 browser run. Policy 1 was purchased at block 5, settled at block 8 and paid at block 9. The table shows the transaction hashes of this isolated Hardhat deployment.}
+\label{fig:dashboard}
+\end{figure}
+
+\subsection{Same-flight batching and three-build gas evaluation}
+Wang et al. evaluated Ethereum batching through off-chain middleware \cite{ibatch}. B2 applies batching to policies on the same flight. It evaluates the shared oracle result once per batch and still updates the state and emits an event for each policy. Our contribution is the Policy V1 implementation and a measurement of where settlement savings offset the additional deployment gas.
+
+\begin{table}[!ht]
+\caption{T11-01 gas evaluation on matched 120-minute-delay fixtures. B0 compiles the same historical source as B1 with optimization disabled. B2 uses B1's optimizer settings, adds batching and checks quote issuance time. Mean purchase and withdrawal gas use the 30-policy fixture.}
+\label{tab:build_eval}
+\centering\small
+\input{T11_gas.tex}
+\end{table}
+
+We deployed each build from the same initial Hardhat snapshot and tested 1--10 and 30 policies for both 119- and 120-minute arrival delays. The benchmark checks event IDs, owners, final policy states, reserves, credits and eligible payouts. The T5 compiler benchmark uses a different workload.
+
+Batching reduced settlement gas starting at two policies per flight. With 30 policies eligible at 120 minutes, settlement fell from 30 to three transactions and from 1,456,290 to 555,438 gas (61.86\%). For a one-flight workload including one deployment, the observed break-even was four policies at 120 minutes and five at 119 minutes. The 89,076 gas deployment difference compares a historical B1 build with the current B2 build, which also adds a quote issuance-time check.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.82\linewidth,height=.24\textheight,keepaspectratio]{Fig_final_batch_break_even.pdf}
+\caption{Gas by same-flight group size. Left, settlement cost. Right, positive savings include one deployment per build. Open markers show the first measured break-even at each delay.}
+\end{figure}
+
+\subsection{Pilot measurement of electricity and operating CO$_2$}
+\label{sec:electricity}
+We report elapsed time and electricity for an equal workload \cite{henderson2020}, use a live but idle worker as the reference \cite{brunnert2025}, and apply a fixed electricity intensity to estimate emissions \cite{lannelongue2021}. Each T11-02 run settles 30 eligible policies 500 times, restoring the fixture after each loop. We rotate the order of B0, B1 and B2 across three groups. Deployment, purchases, oracle reporting and withdrawals sit outside the measured window.
+
+We used a Windows 11 laptop with an Intel Core i5-13420H and RTX 3050 Laptop GPU. CodeCarbon 3.3.1 sampled machine-level CPU (Windows EMI) and GPU (NVML) readings with modeled RAM at one-second intervals. The log reported intermittent GPU utilization read warnings. The active window includes snapshot restoration. The idle window uses the warmed worker waiting for commands. We scale idle electricity to active duration before subtraction. For $E$ in Wh and Vietnam's 2023 intensity $0.6592$ kg CO$_2$/kWh,
+\[
+E_{\mathrm{net}}=E_{\mathrm{active}}-E_{\mathrm{idle}}\frac{t_{\mathrm{active}}}{t_{\mathrm{idle}}},
+\qquad \mathrm{CO_2}_{\mathrm{net}}\ [\mathrm{mg}]=659.2\,E_{\mathrm{net}} .
+\]
+
+\begin{table}[!ht]
+\caption{T11-02 electricity and estimated CO$_2$ per 15,000 eligible policy settlements. Values are means over three runs per build; the last column gives the observed range. Idle Wh is scaled to active duration.}
+\label{tab:electricity}
+\centering\small
+\input{T11_electricity.tex}
+\end{table}
+
+\input{T11_findings.tex}
+
+In an exploratory two-sided exact sign test for B2 versus B1, the three groups all favored B2 for both active electricity and idle-adjusted CO$_2$, giving $p=0.25$ for each measure under the assumption of independent groups. Both measures come from the same runs, and the CO$_2$ estimate is a conversion of idle-adjusted electricity. Three groups on one machine give limited evidence about how the effect would vary across machines or operating conditions.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.82\linewidth,height=.24\textheight,keepaspectratio]{Fig_final_energy_three_builds.pdf}
+\caption{Each line connects runs in the same measurement group. The diamonds mark build means. Electricity includes the active worker and fixture reset. Estimated CO$_2$ uses the baseline-adjusted electricity.}
+\end{figure}
+
+The earlier T10-02 four-pair B1/B2 pilot used 30,000 policy settlements per run and reported a mean reduction from 28.18 to 5.34 mg CO$_2$. The T11 table reports a separate run series. Snapshot time is logged, but the reset-only control is shorter than the sampling period. The estimates describe a single-machine Hardhat workload. The Ethereum public network and Sepolia deployment are outside the measurement boundary.
+
+\subsection{T12. Electricity replication}
+Before measuring, we fixed 12 new groups containing one run of each build, rotating the order within groups. Each run used the T11 workload of 15,000 eligible settlements. We specified idle-adjusted electricity for the B1/B2 comparison and used a two-sided exact sign test without pooling the earlier pilots. B0/B1 remained a descriptive comparison.
+
+\begin{table}[!ht]
+\caption{T12 mean results over 12 runs per build, per 15,000 eligible policy settlements. CO$_2$ estimates use idle-adjusted electricity.}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Build & Time (s) & Active Wh & Idle-adjusted Wh & Estimated CO$_2$ (mg)\\\midrule
+B0 & 27.63 & 0.1690 & 0.01613 & 10.63\\
+B1 & 28.53 & 0.1878 & 0.03010 & 19.84\\
+B2 & 5.82 & 0.0365 & 0.00429 & 2.83\\\bottomrule
+\end{tabular*}
+\end{table}
+
+B2 used less idle-adjusted electricity in all 12 groups. The two-sided exact sign test gives \textbf{$p=0.0004883^{*}$}, assuming independent groups. The asterisk marks $p<0.05$ for the pre-specified B1/B2 contrast. Mean idle-adjusted electricity fell by 85.8\% from B1 to B2. Active electricity fell by 80.6\%, and estimated CO$_2$ fell from 19.84 to 2.83 mg using the same grid factor. CO$_2$ is a conversion of the electricity estimate, so it has no separate confirmatory test. B1 was below B0 in 2 of 12 groups. We retained negative baseline-adjusted residuals. This establishes repeatability within the measured laptop workload. Comparing across hardware and isolating batching from all other B1/B2 source differences require separate experiments.
+
+\begin{figure}[!ht]
+\centering\includegraphics[width=.82\linewidth,height=.24\textheight,keepaspectratio]{Fig_T12_paired_savings.pdf}
+\caption{T12 paired savings in idle-adjusted electricity. Each point compares B1 and B2 in the same group. The dashed line marks the mean across groups.}
+\end{figure}
+
+\subsection{T13. Reserve settlement with multiple delay thresholds}
+\label{sec:b3}
+The experimental B3 contract sums the promised benefits at purchase by flight and delay threshold (60, 120 or 180 minutes). When the oracle finalizes the flight, B3 moves the eligible buckets' combined balance from reserved capital to amounts owed and releases the rest. For a 130-minute delay, the 60- and 120-minute buckets become payable and the 180-minute bucket is released. The buyer later withdraws their own benefit. With three configured thresholds, the oracle transaction reads at most three bucket totals regardless of policy count. Goffard and Loisel group contracts exposed to the same event, including contracts with different thresholds, for capital modeling and then settle by policy \cite{pool}. B3 applies grouped accounting directly to the on-chain reserve transition.
+
+We compare B3 with a B2 control that uses the same experimental terms, signatures and fixed benefit, settles in batches of up to ten and writes each policy's state. Both base builds store the payout. A second pair derives the same fixed payout in both builds and uses packed counters in B3, so its differences combine settlement design and counter packing. We sum receipt gas for purchases, oracle reports, settlement and all eligible withdrawals. The setup-inclusive result adds deployment, funding and flight registration once per fixture. We run all four builds on Hardhat with Solidity 0.8.26, Cancun and 200 optimizer runs from matched snapshots. Thresholds cycle through 60, 120 and 180 minutes, so the smallest fixtures populate only the first one or two buckets. We test cancellations, diversions, the three exact threshold boundaries, duplicate withdrawal and consistent reserves across the two settlement paths.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{T13 at 130 minutes. Changes are relative to the corresponding B2 control. Buyer gas includes purchase and withdrawal. Operator gas includes reporting and any batch settlement.}
+\label{tab:b3-gas}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Build pair & Policies / flights & Operator & Buyer & Lifecycle & With setup \\
+\midrule
+Base & 30 / 1   & $-88.84\%$ & $+4.32\%$ & $-2.53\%$ & $-1.67\%$ \\
+Base & 100 / 1  & $-96.46\%$ & $+3.85\%$ & $-3.16\%$ & $-2.79\%$ \\
+Base & 30 / 10  & $-51.58\%$ & $+10.56\%$ & $+2.36\%$ & $+1.94\%$ \\
+Optimized & 30 / 1  & $-88.36\%$ & $+3.42\%$ & $-3.25\%$ & $-0.87\%$ \\
+Optimized & 100 / 1 & $-95.86\%$ & $+3.72\%$ & $-3.12\%$ & $-2.25\%$ \\
+Optimized & 30 / 10 & $-52.91\%$ & $+3.42\%$ & $-4.30\%$ & $-1.71\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.82\linewidth,height=.24\textheight,keepaspectratio]{Fig_T13_b3_gas.pdf}
+\caption{Setup-inclusive gas savings on one flight. Values above zero favor B3. The sample contains seven policy counts and three arrival outcomes.}
+\label{fig:b3-gas}
+\end{figure}
+
+T15 repeats the 130-minute comparison at every integer count from 10 to 30 policies on one flight. With one deployment, funding and registration included, B3 first saves gas at \textbf{11 policies} in the base pair and \textbf{21 policies} in the optimized pair. The base pair changes from 7,257 gas more at 10 policies to 30,402 gas saved at 11. The optimized pair changes from 952 gas more at 20 to 35,974 gas saved at 21. Savings stay positive through 30 in both pairs after their respective crossings. The jumps coincide with B2 adding a settlement transaction after each full batch of ten. The optimized B3 costs 149,007 more gas to set up than its control, which contributes to the later crossing. These thresholds apply to the measured one-flight workload and withdrawal schedule.
+
+In the base pair, spreading the same 30 policies across ten flights reverses the lifecycle saving (Table~\ref{tab:b3-gas}). The optimized pair still saves gas under this spread, consistent with packing reducing purchase overhead in small groups. The earlier one-threshold electricity pilot favored B3 in two of four pairs after idle subtraction. T13 and T15 measure gas. Section~\ref{sec:b3-energy} evaluates electricity for one of these workloads.
+
+
+\subsection{T14. Paired electricity measurement for B2 and B3}
+\label{sec:b3-energy}
+T14 compares the base builds from T13 with 30 policies on one flight, three thresholds, a 130-minute arrival delay and 20 successful withdrawals per lifecycle. Each active window repeats 50 lifecycles on Hardhat, including snapshot restoration. Across 12 paired blocks we alternate build order and subtract a duration-adjusted idle window with the worker still running. Deployment and warm-up precede the measurement. CodeCarbon 3.3.1 tracks CPU through Windows EMI, estimates RAM power and reads NVIDIA GPU telemetry. GPU utilization readings emitted warnings. The test used an Intel Core i5-13420H laptop with an RTX 3050 GPU. These estimates describe this machine and workload.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{T14 means per window of 1,500 policy lifecycles across 12 paired blocks. Estimated CO$_2$ uses idle-adjusted electricity and 0.6592 kg/kWh.}
+\label{tab:b3-energy}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Metric & B2 Multi & B3 \\
+\midrule
+Active electricity (Wh) & 0.23433 & 0.25242 \\
+Idle-adjusted electricity (Wh) & 0.02369 & 0.02862 \\
+Idle-adjusted CPU electricity (Wh) & 0.02427 & 0.03245 \\
+Estimated CO$_2$ (mg) & 15.62 & 18.87 \\
+Snapshot restoration (ms) & 23.48 & 35.83 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+B3 used less idle-adjusted electricity in 6 of 12 pairs, used more in 6, with 0 ties. The median paired saving (B2 minus B3) was -0.00022 Wh, with a 96.14\% distribution-free confidence interval of [-0.02148, +0.00814] Wh. The pre-specified two-sided exact sign test gives $p=1.000000$, assuming independent paired blocks. The paired measurements provide insufficient evidence of an electricity difference at the 5\% level. The CO$_2$ estimate scales the same observations and shares their uncertainty.
+
+
+\subsection{T19. CPU energy for reporting and settlement}
+\label{sec:b3-operator-cpu}
+We used 30 new paired blocks across three sessions after a four-pair pilot. Each build resolves the same 120 flights with 100 policies per flight, thresholds of 60, 120 and 180 minutes, and a 130-minute arrival delay. The order was randomized within each session, with five B2-first and five B3-first pairs. B2 reports and settles up to ten policies per transaction. B3 settles reserve buckets in the report transaction. The measurement omits setup, purchase, withdrawal and snapshot restoration.
+
+The Windows Energy Meter Interface measures CPU-package energy between the start and end of each operator window. The average power of the adjacent 20-second idle windows is multiplied by the active duration and subtracted. Both builds follow the same setup and warm-up procedure. The exact two-sided sign test was specified before data collection. We report observed savings separately against a practical threshold of 0.001 Wh per run.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{T19 means for 120 flights per active window. Estimated CO$_2$ covers the CPU package and uses 0.6592 kg/kWh.}
+\label{tab:t19}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Metric & B2 Multi & B3 \\
+\midrule
+Active CPU energy (Wh) & 0.035190 & 0.002537 \\
+Idle-adjusted CPU energy (Wh) & 0.005495 & 0.000386 \\
+Estimated CPU CO$_2$ (mg) & 3.622 & 0.254 \\
+Active time (s) & 12.400 & 0.917 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.82\linewidth,height=.24\textheight,keepaspectratio]{Fig_T19_b3_cpu.pdf}
+\caption{T19 paired differences in idle-adjusted CPU energy. Positive values favor B3. Each point compares the same 120 flights.}
+\label{fig:t19}
+\end{figure}
+
+B3 used less CPU energy in 26 of 30 pairs, with 4 increases and 0 ties. The session counts were 8/10, 9/10, 9/10. The median paired saving was 0.005344 Wh, with a 95.72\% distribution-free interval of [0.004067, 0.007459] Wh. The test gives \textbf{$p={5.95\times10^{-5}}^{*}$}, assuming independent paired blocks. The asterisk marks $p<0.05$. The sign test favors lower CPU energy for B3 in this workload. The practical threshold was met in 26 of 30 pairs. The CO$_2$ estimate scales these energy values using a common factor. Measurements on one machine may share environmental effects. An interruption during pair 26 required reinitializing both workers and repeating that pair in its original order. The first 25 completed pairs were retained. The descriptive lag-one correlation within sessions was -0.09. T14 retains its separate full-lifecycle result.
+
+\subsection{Sepolia deployment evidence}
+We deployed Policy V1 to Sepolia (chain 11155111), block 12,328,563. The \href{https://sepolia.etherscan.io/tx/0x60ea62ad8f0afe803c0728e6182c757a9332574166f53768845602912afaeda2}{deployment receipt} succeeded, and \href{https://sepolia.etherscan.io/address/0xe86fe1126d39991fb1212e180C189B03D04A7D89\#code}{Etherscan} shows the exact source match. The full purchase and payout experiment used Hardhat.
+
+
+\subsection{Single-run lifecycle check}
+One continuous lifecycle per build covered 120 flights with 100 policies per flight. All policies used the 120-minute V1 threshold and could claim at a 130-minute delay. B0 and B1 settled by policy, B2 settled in batches of ten, and B3 settled reserved balances in the oracle transaction. We summed receipt gas and sampled Windows EMI at the purchase, oracle and settlement, and withdrawal boundaries. The CPU values subtract the mean idle power from two 20-second windows around the full lifecycle. These single-run results are descriptive. B0--B2 reuse the T11 artifacts compiled with Solidity 0.8.28. B3 uses its Solidity 0.8.26 artifact. The paired tests above use separate measurements.
+
+\begin{table}[htbp]
+\caption{Single-run benchmark by stage. Mgas denotes millions of gas units. CPU energy is idle-adjusted. Estimated CPU CO$_2$ uses 0.6592 kg/kWh.}
+\label{tab:single-lifecycle}
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Stage and metric & B0 & B1 & B2 & B3 \\
+\midrule
+Purchase (Mgas) & 2645.582 & 2568.566 & 2571.350 & 2643.518 \\
+Purchase (mWh) & 40.209 & 22.666 & 33.654 & 24.892 \\
+Purchase (mg CO$_2$) & 26.506 & 14.942 & 22.185 & 16.409 \\
+Oracle + settlement (Mgas) & 596.721 & 581.671 & 221.330 & 6.408 \\
+Oracle + settlement (mWh) & 38.113 & 8.136 & 4.464 & 0.484 \\
+Oracle + settlement (mg CO$_2$) & 25.124 & 5.363 & 2.943 & 0.319 \\
+Withdrawal (Mgas) & 589.600 & 575.644 & 575.908 & 635.380 \\
+Withdrawal (mWh) & 6.330 & 10.585 & 17.375 & 30.406 \\
+Withdrawal (mg CO$_2$) & 4.173 & 6.978 & 11.453 & 20.043 \\
+Full lifecycle (Mgas) & 3831.903 & 3725.880 & 3368.588 & 3285.305 \\
+Full lifecycle (mWh) & 84.651 & 41.387 & 55.493 & 55.782 \\
+Full lifecycle (mg CO$_2$) & 55.802 & 27.282 & 36.581 & 36.771 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion and future work}
+Under the tested rules, the contract paid an eligible policy once and kept reserves locked when the outcome was missing. Carrier smoothing had the lowest Brier score on Q4. The small graph improvement had exploratory $p=0.0625$, and the pool surplus reflected higher predicted than observed risk. Same-flight batching reduced settlement gas from two policies per flight. In T12, B2 also lowered idle-adjusted electricity in 12 of 12 matched groups (85.8\% lower across build means, exact $p=0.0004883$ under the independence assumption). The energy result applies to the measured machine and workload. In T13, B3 reduced operator gas by 88.84\% for 30 policies on one flight at 130 minutes. Spreading those policies across ten flights reversed the base-build lifecycle saving, while packing preserved a saving in the optimized pair. T14 compared electricity in 12 B2/B3 pairs at three thresholds and obtained $p=1.000000$ in the sign test. B3 lowered CPU energy for the operator-only workload in T19 (26/30 paired blocks favored B3, \textbf{$p={5.95\times10^{-5}}^{*}$}). A follow-up should isolate batching in the same contract source, validate pricing over multiple years and test independent flight-outcome sources.
+
+\paragraph{Attribution and reproducibility.}
+FlySure by y4hyya \cite{fly} informed the contract architecture. Prashant-4527's pipeline \cite{pr} informed preprocessing. Both references use the MIT license. ANTs defined the labels, implemented signed pricing and reserve accounting, and ran the experiments. The integrated source package includes the trained M1 artifacts and a results manifest with inputs, commands and commit identifiers.
+
+\paragraph{Submission evidence.}
+The repository ships reproduction instructions, a manifest and the verified Sepolia deployment record. The interactive transaction sequence was exercised on Hardhat with an injected test wallet. The project presentation and demo video is linked on the first page.
+
+\paragraph{Responsibilities.}
+Pham Quoc Anh led the initial DApp work. Truong Manh Nguyen manages data, models, graph analysis and the pool replay. Tran Le Minh Thuy leads contract and oracle testing and takes on the final Web3 demonstration. The group reviews the written submission.
+
+\makeatletter
+\newenvironment{extensiontable}{\par\medskip\noindent\begin{minipage}{\linewidth}\def\@captype{table}}{\end{minipage}\par\medskip}
+\makeatother
+\appendix
+\section{Extension experiment with B3a}
+We compared B1, B2 and B3a in 36 matched groups per scope. Each run used 12 flights with 100 policies per flight, a 120-minute threshold and a 130-minute delay. We balanced the six build orders. Each scope had 20 seconds of idle baseline on either side of its measurement window. Purchase, oracle reporting and settlement, and withdrawal were measured individually. The full lifecycle was measured in a separate continuous run. The build comparison includes differences in compiler version. B1 and B2 use Solidity 0.8.28 artifacts and B3a uses Solidity 0.8.26.
+
+\begin{extensiontable}
+\caption{Extension means per run on the measured CPU package. Gas is in millions and energy is idle-adjusted.}
+\label{tab:b3a-means}
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Scope and metric & B1 & B2 & B3a \\
+\midrule
+Purchase (Mgas) & 256.870 & 257.150 & 237.423 \\
+Purchase (mWh) & 3.136 & 3.857 & 3.053 \\
+Purchase (mg CO$_2$) & 2.067 & 2.543 & 2.013 \\
+Oracle + settlement (Mgas) & 58.175 & 22.141 & 0.626 \\
+Oracle + settlement (mWh) & 2.688 & 0.560 & 0.022 \\
+Oracle + settlement (mg CO$_2$) & 1.772 & 0.369 & 0.015 \\
+Withdrawal (Mgas) & 57.557 & 57.584 & 61.070 \\
+Withdrawal (mWh) & 2.394 & 1.699 & 2.401 \\
+Withdrawal (mg CO$_2$) & 1.578 & 1.120 & 1.583 \\
+Full lifecycle (Mgas) & 372.604 & 336.876 & 299.119 \\
+Full lifecycle (mWh) & 6.242 & 4.787 & 3.041 \\
+Full lifecycle (mg CO$_2$) & 4.115 & 3.156 & 2.005 \\
+\bottomrule
+\end{tabular}
+\end{extensiontable}
+
+\begin{extensiontable}
+\caption{Paired CPU energy tests. Asterisks mark Holm-adjusted $p<0.05$. Gas changes are descriptive receipt totals.}
+\label{tab:b3a-paired}
+\centering
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Scope & Comparison & Gas change & Lower energy & Raw $p$ & Holm $p$ \\
+\midrule
+Purchase & B1--B2 & +0.11\% & 17/36 & 0.868 & 1.000 \\
+Purchase & B2--B3a & -7.67\% & 21/36 & 0.405 & 1.000 \\
+Oracle + settlement & B1--B2 & -61.94\% & 31/36 & 0.0000129 & \textbf{0.000103*} \\
+Oracle + settlement & B2--B3a & -97.17\% & 28/36 & 0.001193 & \textbf{0.008353*} \\
+Withdrawal & B1--B2 & +0.05\% & 20/36 & 0.618 & 1.000 \\
+Withdrawal & B2--B3a & +6.05\% & 17/36 & 0.868 & 1.000 \\
+Full lifecycle & B1--B2 & -9.59\% & 23/36 & 0.132 & 0.795 \\
+Full lifecycle & B2--B3a & -11.21\% & 23/36 & 0.132 & 0.795 \\
+\bottomrule
+\end{tabular}
+\end{extensiontable}
+
+Both contrasts met the adjusted 0.05 threshold for oracle reporting and settlement. Full lifecycle gas fell by 9.59\% from B1 to B2 and 11.21\% from B2 to B3a. Full lifecycle CPU energy had Holm-adjusted $p=0.795$ for both contrasts. The exact two-sided sign tests assume independent groups and Holm correction covers eight tests. Estimated CPU CO$_2$ uses 0.6592 kg/kWh and shares the electricity test results because the conversion scales all paired differences by the same positive factor. The raw data and run log are indexed by experiment T22.
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+\end{document}
+

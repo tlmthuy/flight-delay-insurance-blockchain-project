@@ -1,0 +1,28 @@
+# Mục lục thực nghiệm ANTs
+
+| Nhóm | Bằng chứng | Kết quả và phạm vi |
+| --- | --- | --- |
+| T1 · Định phí | [So sánh mô hình](tables/Final_models.csv) · [Các lần chạy](raw/T1-01_runs.csv) | M0 smoothed có Brier **0,02742**, thấp hơn M1 Logistic Regression **0,02833**. M1 có AP **0,04141**, cao hơn M0 **0,03720**. |
+| T2 · Graph | [Ablation](raw/T2-01_ablation.csv) · [Đồ thị tuyến](figures/Fig_Q4_train_routes.pdf) | Brier giảm nhẹ từ **0,02833** ở M1 full xuống **0,02826** ở M1 với graph. |
+| T3/T4 · Nghiệp vụ và bảo mật | [Input, expected, actual](raw/T3_T4_tests.csv) | **29/29 vector Week 5**. Tách bộ vector lịch sử khỏi kết quả unit test của bản nộp. |
+| T5 · Compiler optimizer | [Bảng gas](tables/Tab_T5-01_b0_vs_b1.csv) | Gas deploy **3.888.147 → 2.411.320**, giảm **37,98%** ở B0/B1. |
+| T6 · Tích hợp | [Replay local](raw/T6-01_e2e.csv) · [Luồng M1](../docs/final-integration-review.md) | Week 5 có **6/6 lượt** khớp **7/7 trường**. Bản tích hợp M1 đã mua và rút trên Hardhat qua Playwright với ví mô phỏng. |
+| T7 · Quỹ | [Bảng quỹ](tables/Final_pool.csv) · [Raw](raw/T7-01_pool_solvency.csv) | Có doanh thu phí, tiền chi trả, loss ratio, quỹ cuối kỳ và số đơn bị từ chối theo kịch bản. |
+| T8–T10 · Điện và batching | [Gas và receipt](raw/T10-01_batch_size_receipts.csv) · [Bốn cặp điện](raw/T10-02_batch_energy_matched_idle.csv) | B2 bắt đầu giảm gas xét từ **2 policy/chuyến**. Ca **30 policy** trễ 120 phút giảm **61,86%** gas xét. CO₂ quy đổi từ điện sau trừ nền trên máy đo giảm **81,06%** theo trung bình B1/B2. |
+| T11 · B0/B1/B2 cùng workload | [Gas](raw/T11-01_three_build_gas.csv) · [Receipt](raw/T11-01_three_build_receipts.csv) · [Điện và CO₂](raw/T11-02_three_build_energy.csv) | Cả ba build chạy cùng dải gas. Điện hoạt động trung bình là **0,1928 / 0,1856 / 0,0398 Wh** mỗi lượt 15.000 policy. CO₂ quy đổi sau trừ nền là **21,66 / 13,14 / 2,89 mg**. |
+| T12 · Lặp lại phép đo B0/B1/B2 | [Dữ liệu 36 lượt](raw/T12_three_build_energy.csv) · [Tổng hợp](raw/T12_energy_summary.json) · [Kế hoạch chốt trước khi đo](logs/T12_protocol.txt) | B2 thấp hơn B1 về điện sau trừ nền trong **12/12 nhóm**, kiểm định dấu hai phía **p = 0,0004883** với giả định nhóm độc lập. B1 thấp hơn B0 trong **2/12 nhóm**. |
+| Triển khai testnet | [Bằng chứng Sepolia](sepolia-deployment.json) | Receipt deploy thành công và source exact match. Các số liệu gas và năng lượng trong T5–T10 dùng môi trường thí nghiệm đã ghi trong manifest. |
+| T13 · B2/B3 cùng điều khoản 60/120/180 phút | [88 dòng gas](raw/T13_b2_b3_multi_gas.csv) · [Log Hardhat](logs/T13_b2_b3_hardhat.txt) · [Phương pháp](logs/T13_protocol.md) · [Biểu đồ](../report/figures/Fig_T13_b3_gas.pdf) | **54 test đạt**. Ca 30 policy trên một chuyến trễ 130 phút, B3 bản cơ sở giảm **88,84% gas vận hành**, giảm **2,53% gas toàn luồng**, tăng **4,32% gas phía người mua**. Rải 30 policy ra 10 chuyến làm gas toàn luồng bản cơ sở tăng **2,36%**. Bản tối ưu giảm **4,30%** trong ca rải. |
+| T14 · Điện B2/B3 ở ba ngưỡng | [24 lượt](raw/T14_b2_b3_energy.csv) · [Tổng hợp](raw/T14_b2_b3_energy_summary.json) · [Protocol](logs/T14_protocol.md) · [Log](logs/T14_codecarbon.txt) | B3 thấp hơn ở **6/12 cặp**. Điện sau trừ nền **0.02369 → 0.02862 Wh** mỗi lượt 1.500 policy. Kiểm định dấu hai phía **p = 1.000000**. CO₂ quy đổi **15.62 → 18.87 mg**. |
+| T15 · Mốc hòa vốn gas B2/B3 | [84 dòng gas](raw/T15_b3_break_even_gas.csv) · [Tổng hợp](raw/T15_b3_break_even_summary.json) · [Protocol](logs/T15_protocol.md) · [Log Hardhat](logs/T15_b3_break_even_hardhat.txt) | Một chuyến trễ 130 phút, quét 10–30 policy. Tính cả deploy, cấp quỹ và đăng ký, B3 bắt đầu tiết kiệm tại **11 policy** ở cặp cơ sở và **21 policy** ở cặp tối ưu. Cả hai tiếp tục tiết kiệm đến 30 trong dải đo. |
+| T16 · Tải vận hành B2/B3 | [Checklist và lệnh chạy](../docs/b3-plan-checklist.md) · [CSV](raw/T16_b3_operator_gas.csv) · [Tổng hợp](raw/T16_b3_operator_gas_summary.json) · [Log](logs/T16_b3_operator_gas_hardhat.txt) | B3 giảm gas ghi kết quả và xét ở **24/24 kịch bản cố định**, từ **46,96% đến 96,00%**, trung vị **80,58%**. Tổng gas từ mua đến rút giảm ở **17/24**. |
+| T19 · Điện CPU bước oracle và xét | [CSV 60 lượt](raw/T19_b3_operator_confirmation.csv) · [Tổng hợp](raw/T19_b3_operator_confirmation_summary.json) · [Protocol](logs/T19_protocol.md) · [Log](logs/T19_b3_operator_run.txt) | B3 thấp hơn **26/30 cặp**, p = **5.95e-05**. Điện CPU sau trừ nền **0.005495 → 0.000386 Wh**. CO₂ quy đổi **3.622 → 0.254 mg/lượt 120 chuyến**. Kết quả ủng hộ B3 dùng ít điện CPU hơn ở bước vận hành. |
+| T21 · Một lượt cả luồng B0–B3 | [16 dòng](raw/T21_b0_b3_single_lifecycle.csv) · [Quy trình](logs/T21_protocol.md) · [Log](logs/T21_b0_b3_single_lifecycle.txt) | 120 chuyến, 12.000 policy, ngưỡng 120 phút, trễ 130 phút. B3 giảm 97,10% gas Oracle + xét và 2,47% gas cả luồng so với B2. Một lượt mỗi build, dùng để mô tả. |
+
+Xem [manifest](RESULTS_MANIFEST.csv) để tìm ngày chạy, đầu vào và commit, [sai khác với kế hoạch](DEVIATIONS.md) để đọc giới hạn, [hướng dẫn B1/B2](../docs/batch-settlement-benchmark.md) để chạy lại. Kết quả khí thải giới hạn ở workload Hardhat và bao gồm thời gian khôi phục snapshot. Dataset thô lấy theo [README](../README.md).
+
+Gói ZIP có thêm log kiểm thử final trong `results/logs/final/` và source đối chứng B1 bản `ca2a92b` trong `results/baselines/`. Runner B1/B2 dùng bản source đính kèm khi chạy từ ZIP. Log final bổ sung cho bằng chứng lịch sử trong manifest.
+
+## Thực nghiệm mở rộng
+
+- **T22 · B1–B2 và B2–B3a.** Mỗi phạm vi có 36 nhóm. Holm p cho điện CPU ở Oracle + xét lần lượt là **0,0001033** và **0,008353**. Gas cả luồng giảm **9,59%** và **11,21%**, với Holm p = 0,795 cho điện ở cả hai phép so sánh. [Log và số liệu gas, điện, CO₂, p-value](logs/T22_b3a_scoped_36.md)

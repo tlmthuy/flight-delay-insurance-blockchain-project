@@ -1,0 +1,17 @@
+test_id,family,function,case,expected,observed,passed_bool
+T4-01a,T4-01_auth,buyPolicy,Forged EIP-712 quote signed by attacker,Revert InvalidSignature,InvalidSignature,True
+T4-01b,T4-01_auth,buyPolicy,Tampered premiumWei on valid quote signature,Revert InvalidSignature,InvalidSignature,True
+T4-01c,T4-01_auth,recordResult,Unauthorized caller invokes recordResult,Revert NotOracle,NotOracle,True
+T4-01d,T4-01_auth,withdrawSurplus,Non-admin attempts withdrawSurplus,Revert OwnableUnauthorizedAccount,OwnableUnauthorizedAccount,True
+T4-02a,T4-02_replay,buyPolicy,Replay already-used EIP-712 quote nonce,Revert NonceUsed,NonceUsed,True
+T4-02b,T4-02_replay,buyPolicy,Same wallet buys second policy on same flight with new nonce,Revert AlreadyInsured,AlreadyInsured,True
+T4-02c,T4-02_replay,recordResult,Duplicate and conflicting flight outcomes rejected,Revert ResultAlreadyRecorded / ResultConflict,"dup=ResultAlreadyRecorded, conflict=ResultConflict",True
+T4-03a,T4-03_cutoff,buyPolicy,Purchase boundary at deadline-1 vs exact deadline,deadline-1 succeeds; deadline reverts PurchaseClosed,"deadline-1=ok, deadline=PurchaseClosed",True
+T4-03b,T4-03_cutoff,buyPolicy,Quote expired at exact expiresAtUtc timestamp,Revert QuoteExpired,QuoteExpired,True
+T4-03c,T4-03_cutoff,buyPolicy,Purchase blocked after flight already finalized (early cancel),Revert FlightFinalized,FlightFinalized,True
+T4-04a,T4-04_oracle,setOracle,Oracle key revocation blocks subsequent outcome reports,"After setOracle(false), report reverts NotOracle",NotOracle,True
+T4-04b,T4-04_oracle,recordResult,Edge of design: compromised oracle can lock 1 false result before revocation,1 malicious report accepted before revoke; second flight blocked after revoke,"false_reports=1, post_revoke=NotOracle",True
+T4-04c,T4-04_oracle,settlePolicy,Single oracle outcome drives multiple policies consistently,2 policies on same flight resolve identically,"p1=2, p2=2",True
+T4-05a,T4-05_solvency,settlePolicy,Exact delay boundary -15 / 119 -> Closed; 120 / 121 / Cancelled -> Claimable; Diverted -> Closed,All 6 outcome boundaries match Policy V1,6/6 boundaries matched,True
+T4-05b,T4-05_solvency,buyPolicy,Low pool reserve blocks new policy purchase,Revert InsufficientReserve,InsufficientReserve,True
+T4-05c,T4-05_solvency,withdrawPayout,Reentrancy attacker contract attempts recursive withdrawal,Inner re-entry fails; attacker receives exactly 0.01 ETH once,"attempts=1, reentrySucceeded=false, payout=0.01 ETH",True

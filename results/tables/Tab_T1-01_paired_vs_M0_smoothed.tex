@@ -1,0 +1,15 @@
+\begin{table}
+\caption{T1-01: paired difference vs M0_smoothed (95\% CI, Holm-adjusted p)}
+\label{tab:Tab_T1-01_paired_vs_M0_smoothed}
+\begin{tabular}{lllrrrrrrrrrrr}
+\toprule
+method & baseline & metric & n\_pairs & mean\_diff & sd\_diff & ci95\_low & ci95\_high & p\_ttest & p\_wilcoxon & wins & losses & p\_holm & ci\_excludes\_0 \\
+\midrule
+M1\_logreg & M0\_smoothed & brier & 5 & -0.0009057 & 1.175e-05 & -0.0009203 & -0.0008912 & 6.798e-09 & 0.0625 & 0 & 5 & 2.719e-08 & True \\
+M1\_logreg & M0\_smoothed & pr\_auc & 5 & 0.004218 & 9.806e-05 & 0.004097 & 0.00434 & 7.003e-08 & 0.0625 & 5 & 0 & 2.101e-07 & True \\
+M1\_logreg & M0\_smoothed & ece & 5 & -0.01168 & 5.511e-05 & -0.01175 & -0.01161 & 1.19e-10 & 0.0625 & 0 & 5 & 5.951e-10 & True \\
+M1\_logreg & M0\_smoothed & f1 & 5 & 0 & 0 & 0 & 0 & 1 & 1 & 0 & 0 & 1 & False \\
+M1\_logreg & M0\_smoothed & recall & 5 & 0 & 0 & 0 & 0 & 1 & 1 & 0 & 0 & 1 & False \\
+\bottomrule
+\end{tabular}
+\end{table}

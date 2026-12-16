@@ -1,0 +1,18 @@
+# Trình bày điện năng và phát thải trong đánh giá ANTs
+
+## Các bài báo trình bày gì
+
+| Nguồn sơ cấp | Cách trình bày trong bài | Áp dụng cho ANTs |
+| --- | --- | --- |
+| Henderson và cộng sự, JMLR 2020, mục 3, mục 6, Hình 3 và Phụ lục D/E | Ghi kWh và thời gian của cùng một workload, lặp bốn lượt trong thí nghiệm suy luận và nêu cấu hình. Khi so sánh phát thải tương đối trong cùng vùng, bài đề xuất giữ hệ số carbon cố định. | Giữ số policy và kết quả nghiệp vụ bằng nhau. Ghi giây, số giao dịch, Wh và số lượt lặp cho từng build. [Bài báo](https://jmlr.org/papers/v21/20-312.html) · [DOI bản arXiv](https://doi.org/10.48550/arXiv.2002.05651) |
+| Brunnert, FSE Companion 2025, mục 4 và Bảng 1–2 | Công bố công suất chờ riêng. Thí nghiệm có cửa sổ ứng dụng đang chạy nhưng không nhận yêu cầu. Số đo tại ổ cắm bao gồm các thành phần nằm ngoài phạm vi RAPL. | Nêu worker vẫn tồn tại trong cửa sổ idle. Ghi rõ thành phần phần cứng mà công cụ thu thập và cách quy đổi thời lượng idle. [DOI](https://doi.org/10.1145/3696630.3728709) · [Bản tác giả](https://www.retit.de/wp-content/uploads/2025/04/devopssustain25-final80.pdf) |
+| Ournani và cộng sự, ICPE 2020, Hình 1 | Vẽ phân bố số đo; dữ liệu có dao động ngay trên cùng một node. Bài phân tích ảnh hưởng của giao thức thực nghiệm, tính năng CPU và hệ điều hành. | Vẽ từng lượt đo và giữ ID nhóm lặp. Báo độ phân tán, thời lượng và thứ tự chạy. Với ít lượt lặp, mô tả biến thiên quan sát được và tránh khẳng định ý nghĩa thống kê khi chưa kiểm định. [DOI](https://doi.org/10.1145/3358960.3379142) · [Kỷ yếu](https://research.spec.org/icpe_proceedings/2020/proceedings/p36.pdf) |
+| Lannelongue, Grealey và Inouye, Advanced Science 2021, mục 3.3 và Experimental Section | Tính phát thải vận hành từ điện năng và cường độ carbon theo địa điểm. Nêu phạm vi tính toán và giới hạn về điện, thiết bị và vòng đời. | Báo Wh trước khi quy đổi. Ghi hệ số, địa điểm, kỳ tham chiếu và bộ phát thải mà hệ số bao phủ. Dùng CO₂ nếu hệ số biểu diễn CO₂. [DOI](https://doi.org/10.1002/advs.202100707) |
+| Cambridge Blockchain Network Sustainability Index, phương pháp Ethereum | Ước tính điện năng mạng từ đo tại ổ cắm trên các tổ hợp client và cấu hình phần cứng, rồi áp dụng mô hình số node. Phụ lục tóm tắt phân bố công suất theo cửa sổ đo. | Ghi kết quả ANTs ở phạm vi máy local chạy Hardhat. Không suy rộng từ Wh/policy local sang điện năng hay phát thải của Ethereum hoặc Sepolia. [Phương pháp](https://ccaf.io/cbnsi/ethereum/methodology) |
+
+## Cách đưa vào báo cáo
+
+- **Bảng chính.** Một hàng mỗi build, có khối lượng cố định, số lượt lặp, số giao dịch, thời gian, Wh hoạt động, Wh idle quy về cùng thời lượng, Wh sau trừ nền và mg CO₂ quy đổi. Ghi `E_net = E_active − E_idle × t_active / t_idle` và `CO₂ = E_net × hệ số điện lưới` kèm đơn vị. Nếu dùng Wh và kg CO₂/kWh, nhân thêm 1.000 để ra mg CO₂.
+- **Hình kết quả.** Thể hiện số đo mỗi lượt và nối kết quả trong cùng nhóm chạy nếu giao thức ghép nhóm. Với cỡ mẫu nhỏ, báo trung bình kèm khoảng quan sát hoặc độ lệch chuẩn. Để cả giá trị sau trừ nền âm nếu xuất hiện và ghi đây là tín hiệu nhạy với nền hoặc nhiễu.
+- **Đơn vị so sánh.** Chuẩn hóa theo cùng số policy được xét. Có thể ghi thêm Wh/policy. Số giao dịch là một kết quả của batching; Wh/giao dịch trả lời câu hỏi khác khi B1 và B2 xử lý số policy trên mỗi giao dịch khác nhau.
+- **Phạm vi và chi phí kiểm thử.** Cửa sổ ANTs gồm settlement và hoàn nguyên snapshot. Ghi riêng thời gian hoàn nguyên và độ phân giải lấy mẫu. Khi cửa sổ đối chứng ngắn hơn chu kỳ lấy mẫu, điện riêng của bước hoàn nguyên chưa được tách đáng tin cậy. Mua, báo kết quả, rút và đồng thuận Ethereum nằm ngoài cửa sổ settlement này.

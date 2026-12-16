@@ -1,0 +1,92 @@
+=== Original run ===
+Preparing and warming B2Multi
+B2Multi calibration {'transactions': 1320, 'gasUsed': 221222208, 'oracleMs': 356.2347000002628, 'settlementMs': 8788.245299999951}
+Preparing and warming B3
+B3 calibration {'transactions': 120, 'gasUsed': 6407940, 'oracleMs': 491.85489999951096, 'settlementMs': 0.5696000000461936}
+Session 1
+Pair 1 position 1 B2Multi: 15.48 s, 0.003614 net CPU Wh
+Pair 1 position 2 B3: 0.63 s, -0.000343 net CPU Wh
+Pair 2 position 1 B3: 0.58 s, 0.000500 net CPU Wh
+Pair 2 position 2 B2Multi: 8.95 s, 0.018660 net CPU Wh
+Pair 3 position 1 B2Multi: 17.79 s, 0.003207 net CPU Wh
+Pair 3 position 2 B3: 1.47 s, 0.000149 net CPU Wh
+Pair 4 position 1 B3: 0.52 s, 0.002078 net CPU Wh
+Pair 4 position 2 B2Multi: 11.43 s, 0.009890 net CPU Wh
+Pair 5 position 1 B3: 0.86 s, 0.000186 net CPU Wh
+Pair 5 position 2 B2Multi: 12.02 s, 0.009404 net CPU Wh
+Pair 6 position 1 B3: 0.53 s, 0.000256 net CPU Wh
+Pair 6 position 2 B2Multi: 12.57 s, 0.009839 net CPU Wh
+Pair 7 position 1 B3: 0.51 s, 0.000502 net CPU Wh
+Pair 7 position 2 B2Multi: 12.67 s, 0.005396 net CPU Wh
+Pair 8 position 1 B2Multi: 12.71 s, -0.006294 net CPU Wh
+Pair 8 position 2 B3: 1.05 s, 0.001454 net CPU Wh
+Pair 9 position 1 B2Multi: 12.54 s, 0.006451 net CPU Wh
+Pair 9 position 2 B3: 0.62 s, 0.000678 net CPU Wh
+Pair 10 position 1 B2Multi: 13.31 s, -0.005706 net CPU Wh
+Pair 10 position 2 B3: 1.16 s, -0.000463 net CPU Wh
+Session 2
+Pair 11 position 1 B2Multi: 12.12 s, 0.004175 net CPU Wh
+Pair 11 position 2 B3: 1.11 s, -0.000401 net CPU Wh
+Pair 12 position 1 B2Multi: 13.30 s, -0.000716 net CPU Wh
+Pair 12 position 2 B3: 0.93 s, 0.000959 net CPU Wh
+Pair 13 position 1 B3: 0.65 s, 0.000297 net CPU Wh
+Pair 13 position 2 B2Multi: 12.03 s, 0.016408 net CPU Wh
+Pair 14 position 1 B3: 1.58 s, 0.000548 net CPU Wh
+Pair 14 position 2 B2Multi: 12.84 s, 0.004525 net CPU Wh
+Pair 15 position 1 B2Multi: 12.63 s, 0.008410 net CPU Wh
+Pair 15 position 2 B3: 0.92 s, 0.000882 net CPU Wh
+Pair 16 position 1 B3: 0.70 s, 0.000873 net CPU Wh
+Pair 16 position 2 B2Multi: 11.29 s, 0.004940 net CPU Wh
+Pair 17 position 1 B2Multi: 11.01 s, 0.008474 net CPU Wh
+Pair 17 position 2 B3: 1.16 s, 0.000230 net CPU Wh
+Pair 18 position 1 B3: 0.45 s, 0.000670 net CPU Wh
+Pair 18 position 2 B2Multi: 10.31 s, 0.003491 net CPU Wh
+Pair 19 position 1 B2Multi: 9.16 s, 0.003502 net CPU Wh
+Pair 19 position 2 B3: 0.72 s, 0.000644 net CPU Wh
+Pair 20 position 1 B3: 0.67 s, 0.000115 net CPU Wh
+Pair 20 position 2 B2Multi: 9.86 s, 0.005397 net CPU Wh
+Session 3
+Pair 21 position 1 B2Multi: 11.25 s, 0.004160 net CPU Wh
+Pair 21 position 2 B3: 3.06 s, -0.001111 net CPU Wh
+Pair 22 position 1 B3: 1.09 s, 0.000424 net CPU Wh
+Pair 22 position 2 B2Multi: 12.65 s, 0.007882 net CPU Wh
+Pair 23 position 1 B2Multi: 11.47 s, 0.009772 net CPU Wh
+Pair 23 position 2 B3: 0.78 s, 0.000275 net CPU Wh
+Pair 24 position 1 B2Multi: 16.07 s, 0.007136 net CPU Wh
+Pair 24 position 2 B3: 0.82 s, 0.000267 net CPU Wh
+Pair 25 position 1 B2Multi: 11.11 s, 0.007820 net CPU Wh
+Pair 25 position 2 B3: 0.64 s, 0.000235 net CPU Wh
+Pair 26 position 1 B3: 0.62 s, 0.000513 net CPU Wh
+
+=== Resume after pair 25 ===
+Resuming after 25 completed pairs with fresh workers
+Preparing and warming B2Multi
+B2Multi calibration {'transactions': 1320, 'gasUsed': 221222208, 'oracleMs': 435.93790000025183, 'settlementMs': 10559.833599999838}
+Preparing and warming B3
+B3 calibration {'transactions': 120, 'gasUsed': 6407940, 'oracleMs': 246.12079999985872, 'settlementMs': 0.27449999999953434}
+Pair 26 position 1 B3: 0.95 s, 0.000418 net CPU Wh
+Pair 26 position 2 B2Multi: 13.69 s, 0.006174 net CPU Wh
+Pair 27 position 1 B3: 0.60 s, 0.000145 net CPU Wh
+Pair 27 position 2 B2Multi: 13.11 s, 0.009096 net CPU Wh
+Pair 28 position 1 B2Multi: 14.03 s, 0.006394 net CPU Wh
+Pair 28 position 2 B3: 1.11 s, 0.000988 net CPU Wh
+Pair 29 position 1 B3: 0.84 s, -0.000312 net CPU Wh
+Pair 29 position 2 B2Multi: 14.20 s, -0.010694 net CPU Wh
+Pair 30 position 1 B3: 0.80 s, 0.000429 net CPU Wh
+Pair 30 position 2 B2Multi: 10.38 s, 0.004042 net CPU Wh
+
+=== Resume stderr ===
+Traceback (most recent call last):
+  File "C:\Ổ D\blockchain\blockchain project\LAB5-BlockChain\scripts\measure_b3_operator_energy.py", line 165, in <module>
+    main()
+    ~~~~^^
+  File "C:\Ổ D\blockchain\blockchain project\LAB5-BlockChain\scripts\measure_b3_operator_energy.py", line 159, in main
+    worker.communicate("QUIT\n", timeout=15)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\USER\miniconda3\Lib\subprocess.py", line 1222, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\USER\miniconda3\Lib\subprocess.py", line 1665, in _communicate
+    raise TimeoutExpired(self.args, orig_timeout)
+subprocess.TimeoutExpired: Command '['C:\\Program Files\\nodejs\\node.EXE', 'scripts/benchmark_b3_operator_energy.js', 'B2Multi', '120']' timed out after 15 seconds
+

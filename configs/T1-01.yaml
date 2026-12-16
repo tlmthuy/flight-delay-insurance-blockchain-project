@@ -1,0 +1,21 @@
+scenario_id: T1-01
+hypothesis: H1
+frozen_at: M2
+dataset:
+  name: kaggle-usdot-flight-delays-2015
+  version: "US DOT/BTS 2015 (5,819,079 rows; 592,406,591 bytes)"
+  split: temporal (Jan-Aug train, Sep validation, Oct-Dec test)
+label: "Policy V1: CANCELLED == 1 or (DIVERTED != 1 and ARRIVAL_DELAY >= 120)"
+methods:
+  M0_smoothed:
+    model: smoothed-carrier-rate
+    alpha: 100
+  M1_logreg:
+    model: logistic-regression
+    solver: lbfgs
+    max_iter: 1000
+    c_grid: [0.1, 1.0, 10.0]
+    selection_metric: validation_brier
+seeds: [17, 29, 43, 71, 101]
+metrics: [brier, pr_auc, ece, f1, recall]
+primary_metric: brier

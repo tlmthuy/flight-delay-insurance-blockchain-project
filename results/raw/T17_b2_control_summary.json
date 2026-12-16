@@ -1,0 +1,205 @@
+{
+  "pairs": [
+    {
+      "pair": 1,
+      "first": {
+        "active_wh": 0.15583822687811738,
+        "post_only_net_wh": 0.02978050286286187,
+        "pre_post_net_wh": 0.011697110960811007,
+        "cpu_pre_post_net_wh": 0.004635152434298202,
+        "before_w": 24.477441878040036,
+        "after_w": 19.020372780525374,
+        "duration_s": 23.85903850000068,
+        "buy_ms": 14681.576900000022,
+        "operator_ms": 598.6293999999834,
+        "withdraw_ms": 8119.912399999994,
+        "reset_ms": 12.785199999932956
+      },
+      "second": {
+        "active_wh": 0.1416206549592169,
+        "post_only_net_wh": -0.031096992916596507,
+        "pre_post_net_wh": -0.008354315365617865,
+        "cpu_pre_post_net_wh": -0.004708520258457202,
+        "before_w": 18.99897701036789,
+        "after_w": 25.79108298480395,
+        "duration_s": 24.10846930000116,
+        "buy_ms": 16075.794599999987,
+        "operator_ms": 535.7947000000131,
+        "withdraw_ms": 7473.724400000014,
+        "reset_ms": 14.067399999992631
+      },
+      "first_minus_second": {
+        "active_wh": 0.014217571918900468,
+        "post_only_net_wh": 0.06087749577945838,
+        "pre_post_net_wh": 0.020051426326428874,
+        "cpu_pre_post_net_wh": 0.009343672692755402,
+        "before_w": 5.478464867672145,
+        "after_w": -6.770710204278576,
+        "duration_s": -0.24943080000048212,
+        "buy_ms": -1394.2176999999647,
+        "operator_ms": 62.834699999970326,
+        "withdraw_ms": 646.1879999999801,
+        "reset_ms": -1.2822000000596745
+      }
+    },
+    {
+      "pair": 2,
+      "first": {
+        "active_wh": 0.2153264813864475,
+        "post_only_net_wh": 0.03582836940166899,
+        "pre_post_net_wh": 0.023312630846870668,
+        "cpu_pre_post_net_wh": 0.02212710739719792,
+        "before_w": 24.6531493071254,
+        "after_w": 21.63595876128203,
+        "duration_s": 29.866631299999426,
+        "buy_ms": 19203.11830000001,
+        "operator_ms": 679.7540000000081,
+        "withdraw_ms": 9369.383599999972,
+        "reset_ms": 21.2132000000056
+      },
+      "second": {
+        "active_wh": 0.1391590583775448,
+        "post_only_net_wh": 0.024642001894501428,
+        "pre_post_net_wh": 0.027901813146957635,
+        "cpu_pre_post_net_wh": 0.0301799444576668,
+        "before_w": 19.70625528563363,
+        "after_w": 20.89588860112317,
+        "duration_s": 19.72930710000037,
+        "buy_ms": 12553.582199999975,
+        "operator_ms": 467.934699999998,
+        "withdraw_ms": 6219.335099999997,
+        "reset_ms": 12.24699999999575
+      },
+      "first_minus_second": {
+        "active_wh": 0.0761674230089027,
+        "post_only_net_wh": 0.01118636750716756,
+        "pre_post_net_wh": -0.004589182300086966,
+        "cpu_pre_post_net_wh": -0.00805283706046888,
+        "before_w": 4.946894021491769,
+        "after_w": 0.7400701601588615,
+        "duration_s": 10.137324199999057,
+        "buy_ms": 6649.536100000034,
+        "operator_ms": 211.81930000001012,
+        "withdraw_ms": 3150.0484999999753,
+        "reset_ms": 8.966200000009849
+      }
+    },
+    {
+      "pair": 3,
+      "first": {
+        "active_wh": 0.1347947987114655,
+        "post_only_net_wh": 0.02800578875897853,
+        "pre_post_net_wh": 0.02527795249494164,
+        "cpu_pre_post_net_wh": 0.026083482553795913,
+        "before_w": 20.74031287984979,
+        "after_w": 19.732226325532636,
+        "duration_s": 19.482871800000794,
+        "buy_ms": 12597.402999999977,
+        "operator_ms": 441.85370000000694,
+        "withdraw_ms": 5899.924499999994,
+        "reset_ms": 10.855700000007346
+      },
+      "second": {
+        "active_wh": 0.180057212447454,
+        "post_only_net_wh": 0.043488819916382704,
+        "pre_post_net_wh": 0.04054014690872118,
+        "cpu_pre_post_net_wh": 0.04277726268376389,
+        "before_w": 19.84734306135009,
+        "after_w": 19.02576553182017,
+        "duration_s": 25.841073900000993,
+        "buy_ms": 16439.264400000007,
+        "operator_ms": 558.7841000000044,
+        "withdraw_ms": 8463.907599999999,
+        "reset_ms": 17.76909999997588
+      },
+      "first_minus_second": {
+        "active_wh": -0.04526241373598852,
+        "post_only_net_wh": -0.015483031157404174,
+        "pre_post_net_wh": -0.015262194413779542,
+        "cpu_pre_post_net_wh": -0.016693780129967976,
+        "before_w": 0.8929698184996973,
+        "after_w": 0.7064607937124663,
+        "duration_s": -6.358202100000199,
+        "buy_ms": -3841.8614000000307,
+        "operator_ms": -116.93039999999746,
+        "withdraw_ms": -2563.983100000005,
+        "reset_ms": -6.913399999968533
+      }
+    },
+    {
+      "pair": 4,
+      "first": {
+        "active_wh": 0.29633174194144923,
+        "post_only_net_wh": 0.06853052673979183,
+        "pre_post_net_wh": 0.062289505723816925,
+        "cpu_pre_post_net_wh": 0.06039762150466263,
+        "before_w": 21.587166755487672,
+        "after_w": 20.46577392148451,
+        "duration_s": 40.07101700000021,
+        "buy_ms": 26782.17810000004,
+        "operator_ms": 953.7787000000171,
+        "withdraw_ms": 12302.12749999998,
+        "reset_ms": 23.76820000007865
+      },
+      "second": {
+        "active_wh": 0.24240348540978238,
+        "post_only_net_wh": 0.020255240412977018,
+        "pre_post_net_wh": 0.02598052697832596,
+        "cpu_pre_post_net_wh": 0.01663032322052601,
+        "before_w": 20.407721758920772,
+        "after_w": 21.516799559172654,
+        "duration_s": 37.167873399999735,
+        "buy_ms": 24525.113299999997,
+        "operator_ms": 859.0676999999923,
+        "withdraw_ms": 11744.854000000028,
+        "reset_ms": 20.844400000030873
+      },
+      "first_minus_second": {
+        "active_wh": 0.05392825653166686,
+        "post_only_net_wh": 0.04827528632681481,
+        "pre_post_net_wh": 0.036308978745490966,
+        "cpu_pre_post_net_wh": 0.04376729828413662,
+        "before_w": 1.1794449965669003,
+        "after_w": -1.051025637688145,
+        "duration_s": 2.903143600000476,
+        "buy_ms": 2257.0648000000438,
+        "operator_ms": 94.7110000000248,
+        "withdraw_ms": 557.273499999952,
+        "reset_ms": 2.923800000047777
+      }
+    }
+  ],
+  "comparisons": {
+    "active_wh": {
+      "second_lower": 3,
+      "median_first_minus_second": 0.03407291422528366,
+      "median_absolute_difference": 0.04959533513382769
+    },
+    "post_only_net_wh": {
+      "second_lower": 3,
+      "median_first_minus_second": 0.029730826916991186,
+      "median_absolute_difference": 0.03187915874210949
+    },
+    "pre_post_net_wh": {
+      "second_lower": 2,
+      "median_first_minus_second": 0.007731122013170954,
+      "median_absolute_difference": 0.017656810370104206
+    },
+    "cpu_pre_post_net_wh": {
+      "second_lower": 2,
+      "median_first_minus_second": 0.0006454178161432612,
+      "median_absolute_difference": 0.013018726411361689
+    },
+    "duration_s": {
+      "second_lower": 2,
+      "median_first_minus_second": 1.326856399999997,
+      "median_absolute_difference": 4.630672850000337
+    }
+  },
+  "baseline_method_direction_flips": [
+    2
+  ],
+  "median_absolute_idle_drift_w": 1.1555130747463505,
+  "emi_windows": 24,
+  "gpu_utilization_warning": true
+}

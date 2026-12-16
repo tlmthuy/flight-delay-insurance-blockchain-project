@@ -1,0 +1,16 @@
+{
+  "flightKey": "AA-0100-JFK-LAX-2026-12-20",
+  "flightId": "0x45ee70b5fad6ce3dd61a80a12f7051a7596d56d701b2a0f26220158b885ada7a",
+  "carrier": "AA",
+  "carrierName": "American Airlines Inc.",
+  "flightNumber": "100",
+  "origin": "JFK",
+  "originCity": "New York",
+  "originTimeZone": "America/New_York",
+  "destination": "LAX",
+  "destinationCity": "Los Angeles",
+  "destinationTimeZone": "America/Los_Angeles",
+  "scheduledDepartureUtc": 1797771600,
+  "scheduledArrivalUtc": 1797794700,
+  "finalResult": null
+}

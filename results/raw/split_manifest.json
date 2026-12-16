@@ -1,0 +1,40 @@
+{
+  "splits": {
+    "train": {
+      "file": "train.csv",
+      "rows": 3920766,
+      "positives": 158341,
+      "prevalence": 0.040385220643109024,
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "val": {
+      "file": "val.csv",
+      "rows": 464946,
+      "positives": 7510,
+      "prevalence": 0.016152413398545208,
+      "months": [
+        9
+      ]
+    },
+    "test": {
+      "file": "test.csv",
+      "rows": 1433367,
+      "positives": 40289,
+      "prevalence": 0.028107944441304985,
+      "months": [
+        10,
+        11,
+        12
+      ]
+    }
+  }
+}

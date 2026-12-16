@@ -1,0 +1,20 @@
+\begin{table}[t]
+\caption{T5-01: B1 (optimizer on, 200 runs) vs.\ B0 (optimizer off) gas comparison ($n=30$/build, ETH cost at 20\,gwei).}\label{tab:Tab_T5-01_b0_vs_b1_paper}
+\centering\scriptsize
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Function & State & B0 mean & B1 mean & $\Delta$ (\%) & W4 est. & vs.\ est. & ETH (B1) \\
+\midrule
+deploy & new & 3,888,147 & 2,411,320 & -37.98\% & 2,100,000 & +14.8\% & 0.04823 \\
+fund & overwrite & 22,886 & 22,752 & -0.59\% & 29,000 & -21.5\% & 0.00046 \\
+setOracle & new & 49,142 & 48,506 & -1.29\% & 60,000 & -19.2\% & 0.00097 \\
+setOracle & overwrite & 27,230 & 26,594 & -2.34\% & 60,000 & -55.7\% & 0.00053 \\
+registerFlight & new & 51,438 & 49,719 & -3.34\% & 90,000 & -44.8\% & 0.00099 \\
+buyPolicy & new & 221,038 & 214,619 & -2.90\% & 190,000 & +13.0\% & 0.00429 \\
+recordResult & overwrite & 34,106 & 32,686 & -4.17\% & 100,000 & -67.3\% & 0.00065 \\
+settlePolicy & overwrite & 66,473 & 65,233 & -1.87\% & 65,000 & +0.4\% & 0.00130 \\
+withdrawPayout & overwrite & 44,322 & 43,159 & -2.62\% & 55,000 & -21.5\% & 0.00086 \\
+settlePolicy\_closed & overwrite & 43,905 & 42,664 & -2.83\% & 65,000 & -34.4\% & 0.00085 \\
+\bottomrule
+\end{tabular}
+\end{table}

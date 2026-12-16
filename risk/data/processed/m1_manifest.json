@@ -1,0 +1,44 @@
+{
+  "crosswalk_sha256": "d9ea0fa6ee17bf0f9acbb697e664e4d78a9933c0c9876f837b407f30bd6c47ea",
+  "dataset_sha256": "afa4e42188b113dd69427a3fbd00a4b6979c6235c866f963c2899d18a3403a83",
+  "scikit_learn_version": "1.9.1",
+  "selected_c": 0.1,
+  "sha256": {
+    "m1.joblib": "d56aea086dedc675e8585bdc8ce44b943ca1479e42a2110e07383e2a3254cbb6",
+    "route_distances.csv": "5d7418510288ebfadb420b5ca5c98b818cf450be55d2f27933d353d88795832b"
+  },
+  "split_sha256": {
+    "test.csv": "a935a2bd65fd777575f8b9ae295c2cb27085edee6d7b3601fd3ce889ac924b8b",
+    "train.csv": "67a45777ecdd5191bfc574ee70896956d5de6a40e5ddc006e867f319ed25e56f",
+    "val.csv": "d2223682549aba13ce77a3522d4f50cbd00127bbcc559de8fed48d30d3dc23d0"
+  },
+  "splits": {
+    "train": {
+      "file": "train.csv",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "positives": 158341,
+      "prevalence": 0.040385220643109024,
+      "rows": 3920766
+    },
+    "val": {
+      "file": "val.csv",
+      "months": [
+        9
+      ],
+      "positives": 7510,
+      "prevalence": 0.016152413398545208,
+      "rows": 464946
+    }
+  },
+  "training_commit": "ceeb4ed",
+  "training_seed": 17
+}
